@@ -72,8 +72,14 @@ for (const line of checks) {
       writeFileSync(path, readFileSync(path, 'utf8').replace(/\r?\n/g, '\r\n'));
     } else chmodSync(join(dest, launcher), 0o755);
     // Always write a new archive. Updating an old zip can retain obsolete entries.
-    if (os === 'linux') execFileSync('tar', ['-czf', name, 'Leido'], { ...options, cwd: work });
-    else execFileSync('zip', ['-Xqr', name, 'Leido'], { ...options, cwd: work });
+    if (os === 'linux') {
+      // Avoid shipping the builder's login, macOS provenance and extended
+      // attributes that GNU tar warns about during extraction on Linux.
+      const bsd = execFileSync('tar', ['--version'], options).toString().includes('bsdtar');
+      const owners = bsd ? ['--uid', '0', '--gid', '0', '--uname', 'root', '--gname', 'root']
+        : ['--owner=0', '--group=0', '--numeric-owner'];
+      execFileSync('tar', ['--format=ustar', '--no-xattrs', ...owners, '-czf', name, 'Leido'], { ...options, cwd: work });
+    } else execFileSync('zip', ['-Xqr', name, 'Leido'], { ...options, cwd: work });
     copyFileSync(join(work, name), join(out, name));
     console.log(checksum(join(out, name)) + '  ' + name);
     built.add(target);
