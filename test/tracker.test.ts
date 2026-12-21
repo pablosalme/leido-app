@@ -304,8 +304,12 @@ for (const stage of ['library', 'detail', 'metadata', 'documents', 'documentPosi
 
 test('verification survives a restart and only a successful owner retry resumes automatic polls', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'leido-pause-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const original = openDb(dir);
+  let opened = original;
+  t.after(() => {
+    if (opened.isOpen) opened.close();
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  });
   kvSet(original, 'pollState', { lastSuccessAt: '2026-12-01T10:00:00.000Z' });
   assert.equal(loadPollState(original).verificationRequired, false, 'old databases have a safe default');
   assert.equal(loadPollState(original).retryAt, null);
@@ -315,7 +319,7 @@ test('verification survives a restart and only a successful owner retry resumes 
   original.close();
 
   const db = openDb(dir);
-  t.after(() => db.close());
+  opened = db;
   let calls = 0;
   const { client } = fakeClient(() => {
     calls++;

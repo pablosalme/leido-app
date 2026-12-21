@@ -221,7 +221,7 @@ test('an active tracker or a partial database failure cannot leave a half-erased
 });
 
 test('a running stdio client loses access on logout and cannot follow a new login', { timeout: 10_000 }, async (t) => {
-  const dir = dataDir(t);
+  const dir = mkdtempSync(join(tmpdir(), 'leido-stdio-'));
   const db = openDb(dir);
   const cfg = config();
   startLogin(db, cfg);
@@ -231,7 +231,15 @@ test('a running stdio client loses access on logout and cannot follow a new logi
     env: { LEIDO_DATA_DIR: dir, LEIDO_NO_OPEN: '1' },
   });
   const lines = createInterface({ input: child.stdout });
-  t.after(() => { lines.close(); child.kill(); db.close(); });
+  const closed = once(child, 'close');
+  t.after(async () => {
+    // Windows requires all SQLite handles, including the child's, to be closed.
+    lines.close();
+    if (child.exitCode === null) child.kill();
+    await closed;
+    db.close();
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  });
   const call = async () => {
     const line = once(lines, 'line');
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_books' } }) + '\n');
