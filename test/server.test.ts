@@ -183,6 +183,9 @@ test('admin endpoints need the token; hiding a book removes it everywhere', asyn
 
 test('the widget and the home page are served', async () => {
   assert.match(await (await get('/widget.js')).text(), /customElements\.define\('leido-widget'/);
+  const share = await get('/share.js');
+  assert.match(share.headers.get('content-type') ?? '', /^text\/javascript/);
+  assert.match(await share.text(), /LeidoShare/);
   assert.match(await (await get('/')).text(), /id="card-list"/);
   assert.equal((await get('/api/current', { method: 'DELETE' })).status, 405);
 });
@@ -218,7 +221,7 @@ test('the home page draws the reading from the API and keeps every way to share 
   assert.match(html, /\$\('retry'\)\.addEventListener\('click', \(\) => \{\s+refreshPreviews\(\);\s+load\(\);/);
 
   // Sharing: cards, the widget, MCP and the JSON routes, each with its anchor.
-  for (const anchor of ['cards', 'widget', 'agents', 'json']) {
+  for (const anchor of ['share', 'cards', 'widget', 'agents', 'json']) {
     assert.ok(html.includes(`id="${anchor}"`) && html.includes(`href="#${anchor}"`), anchor);
   }
   for (const part of ['id="widget-list"', 'id="mcp"', 'data-copy="mcp"', 'id="api"', '<script src="/widget.js" crossorigin="anonymous">', "createElement('leido-widget')"]) {

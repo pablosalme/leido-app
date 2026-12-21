@@ -49,7 +49,8 @@ test('only synthetic books, original covers and the real gallery are published',
 test('static assets and links stay under the demo, apart from navigation back to the site', () => {
   assert.deepEqual(readdirSync(out).sort(), ['cards', 'covers', 'dashboard.json', 'demo.js', 'favicon.svg', 'index.html', 'widget.js']);
   const html = read('index.html');
-  assert.doesNotMatch(html + read('demo.js'), /reader:\w+|data-copy|clipboard|<pre>|<form/);
+  assert.doesNotMatch(html + read('demo.js'), /reader:\w+|data-copy|clipboard\.read|<pre>|<form/);
+  assert.match(read('demo.js'), /clipboard\.writeText/);
   assert.match(html, /connect-src 'self'/);
   for (const [, href] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     assert.ok(href);
@@ -115,9 +116,13 @@ class PageElement extends FakeElement {
   checked = true;
   hidden = false;
   href = '';
+  scrolled = false;
+  scrollIntoView() { this.scrolled = true; }
+  focus() {}
 }
 
-for (const lang of ['es', 'en']) test(`the complete ${lang} demo draws its panels, cards and five switchable widgets`, async () => {
+for (const [lang, target] of [['es', ''], ['en', ''], ['es', '&to=x'], ['en', '&to=site']] as const)
+test(`the complete ${lang}${target} demo draws its panels, cards and five switchable widgets`, async () => {
   const html = read('index.html');
   const ids = new Map<string, PageElement>();
   const translated: PageElement[] = [];
@@ -159,12 +164,14 @@ for (const lang of ['es', 'en']) test(`the complete ${lang} demo draws its panel
   const code = [...html.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => read(src!)).join('\n');
   runInNewContext(code, {
     document, URL, URLSearchParams, setTimeout, clearTimeout, AbortController, queueMicrotask,
-    location: { search: `?lang=${lang}` }, navigator: { language: lang === 'es' ? 'en' : 'es' },
+    location: { search: `?lang=${lang}${target}`, href: `https://site.invalid/demo/?lang=${lang}${target}` },
+    navigator: { language: lang === 'es' ? 'en' : 'es' },
     HTMLElement: Reflect.get(globalThis, 'HTMLElement'),
     customElements: { get: () => undefined, define: (_tag: string, ctor: typeof WidgetClass) => { WidgetClass = ctor; } },
     fetch: async (url: string) => {
       requests.push(url);
-      return { ok: true, json: async () => JSON.parse(read(url)) };
+      assert.ok(url === './dashboard.json' || url === 'https://site.invalid/demo/dashboard.json');
+      return { ok: true, json: async () => JSON.parse(read('dashboard.json')) };
     },
   });
   assert.equal(widgets().length, 5);
@@ -173,15 +180,57 @@ for (const lang of ['es', 'en']) test(`the complete ${lang} demo draws its panel
 
   assert.equal(document.documentElement.lang, lang);
   assert.equal(element('home').href, `/?lang=${lang}`);
-  assert.equal(element('other-lang').href, lang === 'es' ? '?lang=en' : '?lang=es');
+  assert.equal(element('other-lang').href, (lang === 'es' ? '?lang=en' : '?lang=es') + target);
   assert.deepEqual(installs.map((link) => link.href), [`/?lang=${lang}#install`, `/?lang=${lang}#install`]);
   assert.match(translated.find((el) => el.dataset.i18n === 'sample')!.textContent, lang === 'es' ? /Datos de ejemplo/ : /Sample data/);
   assert.equal(element('panels').hidden, false);
   assert.equal(one(element('now'), 'title').textContent, 'Don Quijote de la Mancha');
   assert.equal(element('fig-books').textContent, '4');
   assert.equal(all(element('months'), 'mark').length, 365);
+  const sharing = element('share');
+  assert.equal(sharing.hidden, false);
+  const byId = (id: string) => {
+    const found: PageElement[] = [];
+    walk(sharing, node => { if (node.getAttribute('id') === id) found.push(node as PageElement); });
+    assert.equal(found.length, 1, id);
+    return found[0]!;
+  };
+  if (target === '&to=x') {
+    assert.equal(byId('share-x').getAttribute('aria-pressed'), 'true');
+    assert.equal(byId('share-format').selectedIndex, 3);
+    assert.equal(byId('share-svg').href, './cards/es/books.svg');
+    assert.equal(byId('share-copy').hidden, true);
+  } else if (target === '&to=site') {
+    assert.equal(byId('share-web').getAttribute('aria-pressed'), 'true');
+    assert.ok(byId('share-code').textContent.includes('/demo/widget.js'));
+  } else {
+    assert.match(sharing.textContent, new RegExp('https://site.invalid/demo/cards/' + lang + '/current.svg'));
+  }
+  byId('share-github').dispatch('click');
+  byId('share-format').selectedIndex = 3;
+  byId('share-format').dispatch('change');
+  assert.ok(byId('share-code').textContent.endsWith('/' + lang + '/books.svg)'));
+  byId('share-x').dispatch('click');
+  assert.equal(byId('share-png').hidden, false);
+  assert.equal(byId('share-copy').hidden, true);
+  assert.equal(byId('share-code').textContent, '');
+  byId('share-web').dispatch('click');
+  assert.equal(byId('share-png').hidden, true);
+  assert.ok(byId('share-code').textContent.includes('src="https://site.invalid/demo/widget.js"'));
+  byId('share-format').selectedIndex = 3;
+  byId('share-format').dispatch('change');
+  assert.ok(byId('share-code').textContent.includes('layout="list"'));
+  byId('share-github').dispatch('click');
+  assert.equal(byId('share-format').selectedIndex, 3);
+  assert.ok(byId('share-code').textContent.endsWith('/' + lang + '/books.svg)'));
   const links = all(element('card-list'), 'card');
   assert.equal(links.length, 11);
+  const entries = all(element('card-list'), 'card-shell');
+  assert.equal(entries.length, 11);
+  (entries[1]!.childNodes[1] as PageElement).dispatch('click');
+  assert.equal(sharing.scrolled, true);
+  assert.equal(byId('share-format').selectedIndex, 1);
+  assert.ok(byId('share-code').textContent.endsWith('/' + lang + '/poster.svg)'));
   for (const link of links) {
     const path = link.getAttribute('href')!;
     assert.ok(path.startsWith(`./cards/${lang}/`) && existsSync(join(out, path)));
@@ -197,14 +246,24 @@ for (const lang of ['es', 'en']) test(`the complete ${lang} demo draws its panel
     assert.equal(widget.getAttribute('theme'), 'dark');
     assert.equal(widget.getAttribute('frame'), '0');
     assert.equal(widget.getAttribute('lang'), lang);
+    const embed = element('widget-code').textContent;
+    assert.ok(embed.includes('src="https://site.invalid/demo/widget.js"'));
+    assert.ok(embed.includes('lang="' + lang + '"'));
+    assert.ok(embed.includes('theme="dark" frame="0"'));
+    assert.equal(embed.includes('layout="list"'), index === 3);
     const root = widget.shadow!;
     assert.ok(one(root, 'ready').classList.contains(['current', 'stats', 'books', 'books', 'heatmap'][index]!));
     if (index === 0) assert.match(visible(root), /Don Quijote de la Mancha/);
     if (index === 2 || index === 3) assert.equal(all(root, index === 2 ? 'tile' : 'row').length, 5);
     walk(root, (node) => {
-      if (node.tagName === 'IMG') assert.ok(node.src.startsWith('./covers/') && existsSync(join(out, node.src)));
+      if (node.tagName === 'IMG') {
+        const image = new URL(node.src);
+        assert.equal(image.origin, 'https://site.invalid');
+        assert.match(image.pathname, /^\/demo\/covers\/DEMO\d{6}\.svg$/);
+        assert.ok(existsSync(join(out, image.pathname.slice('/demo/'.length))));
+      }
     });
   }
   await setImmediate();
-  assert.deepEqual(requests, ['./dashboard.json', './dashboard.json'], 'one request for the page and one shared by all widgets');
+  assert.deepEqual(requests, ['./dashboard.json', 'https://site.invalid/demo/dashboard.json'], 'one request for the page and one shared by all widgets');
 });

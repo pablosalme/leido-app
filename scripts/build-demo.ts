@@ -25,7 +25,7 @@ function cardRoutes(home: string, year: number): string[] {
 }
 
 // Only the shared reader sections go into the public build. The tracker's
-// first-run instructions, live routes and copyable snippets stay in the app.
+// first-run instructions and private tracker routes stay in the app.
 function readerTemplate(home: string, cards: string) {
   const blocks = new Map([['cards', `const cards = ${cards};`]]);
   for (const match of home.matchAll(/(?:<!--|\/\*) reader:(\w+) (?:-->|\*\/)([\s\S]*?)(?:<!--|\/\*) \/reader (?:-->|\*\/)/g)) {
@@ -44,8 +44,9 @@ function demoWidget(): string {
   const widget = read('../public/widget.js');
   const paths = /\/\* tracker:paths \*\/[\s\S]*?\/\* \/tracker \*\//;
   if (!paths.test(widget)) throw new Error('Missing widget paths');
-  return widget.replace(/^(?:\/\/[^\n]*\n)+/, '').replace(paths, `const dashboardUrl = () => './dashboard.json';
-  const coverUrl = (_, asin) => './covers/' + encodeURIComponent(asin) + '.svg';`);
+  return widget.replace(/^(?:\/\/[^\n]*\n)+/, '').replace(paths, `const files = new URL('.', document.currentScript.src);
+  const dashboardUrl = () => new URL('./dashboard.json', files).href;
+  const coverUrl = (_, asin) => new URL('./covers/' + encodeURIComponent(asin) + '.svg', files).href;`);
 }
 
 // Match the sample year in assets/demo on every build, even in early January.
@@ -102,7 +103,7 @@ export async function buildDemo(outDir: string, now = new Date('2026-12-13T12:00
       }
     }
     const renderTemplate = readerTemplate(home, JSON.stringify(cards));
-    files.set('demo.js', renderTemplate('./demo.js'));
+    files.set('demo.js', read('../public/share.js') + '\n' + renderTemplate('./demo.js'));
     files.set('index.html', renderTemplate('./demo.html'));
 
     // Publish only the allowlisted outputs. Never follow a stale output link.

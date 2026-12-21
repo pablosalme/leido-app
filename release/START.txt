@@ -15,6 +15,10 @@ Deja esta ventana abierta mientras quieras registrar tus lecturas. Pulsa
 Ctrl+C para detener el seguimiento. Vuelve a abrir el mismo archivo para
 continuar. Para actualizar, cierra Leído y usa la carpeta de la nueva versión.
 
+En Compartir puedes descargar una tarjeta en PNG para tu perfil de GitHub,
+X o tu web. Las actualizaciones en vivo requieren una instalación pública
+con HTTPS. Revisa qué lecturas quedarán visibles antes de activarla.
+
 La biblioteca y las credenciales de dispositivo se guardan en la carpeta
 personal indicada abajo. Esta versión no instala un servicio en segundo plano.
 Lee docs/inicio.md y SECURITY.md para conocer los límites, la
@@ -34,6 +38,10 @@ to an installation you control.
 Keep this window open to track your reading. Press Ctrl+C to stop.
 Reopen the same launcher to resume. To upgrade, stop Leído and use the
 new release folder.
+
+Open Share your reading to save a PNG for your GitHub profile, X or your
+website. Live updates require a public installation with HTTPS. Review
+which books and activity visitors will see before enabling it.
 
 Your library and device credentials live in the user folder below.
 No background service is installed. See docs/getting-started.md and

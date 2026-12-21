@@ -9,15 +9,19 @@
   const all = selector => Array.from(document.querySelectorAll(selector));
 
   if (en) {
-    document.title = 'Leído · Your Kindle reading in numbers';
-    one('meta[name=description]').content = 'Track your Kindle reading pace, progress and streaks. Explore the demo or download the free beta for your computer.';
+    document.title = 'Leído · Kindle reading cards for your profile';
+    one('meta[name=description]').content = 'Share your current Kindle read on your GitHub profile, post a picture on X or embed a widget on your website. Try the free demo.';
     for (const el of all('[data-en]')) el.textContent = el.dataset.en;
     for (const el of all('[data-label]')) el.setAttribute('aria-label', el.dataset.label);
     for (const el of all('[data-alt]')) {
       el.alt = el.dataset.alt;
       el.src = el.src.replace('-es.svg', '-en.svg');
     }
-    for (const el of all('.demo')) el.href = '/demo/?lang=en';
+    for (const el of all('.demo')) {
+      const target = new URL(el.href);
+      target.searchParams.set('lang', 'en');
+      el.href = target.href;
+    }
     one('.guide').href = one('.guide').href.replace('inicio.md', 'getting-started.md');
   }
   for (const link of all('.languages a')) {

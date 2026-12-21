@@ -25,14 +25,14 @@ test('sharing and third-party searches require independent explicit opt-ins', ()
 
 const admin = 'a-long-admin-token';
 const remote = 'https://reader.example';
-const paths = ['/', '/api/dashboard', '/api/books', '/card/current.svg', '/cover/DEMO000001', '/widget.js'];
+const paths = ['/', '/api/dashboard', '/api/books', '/card/current.svg', '/cover/DEMO000001', '/widget.js', '/share.js'];
 const ping = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' });
 
-async function fixture(t: TestContext, env: NodeJS.ProcessEnv = {}) {
+async function fixture(t: TestContext, env: NodeJS.ProcessEnv = {}, sample = false) {
   const db = openDb(':memory:');
   const config = loadConfig({ LEIDO_ADMIN_TOKEN: admin, ...env });
   seedDemo(db, config);
-  const app = createApp({ db, config });
+  const app = createApp({ db, config, sample });
   await new Promise<void>((ready) => app.listen(0, '127.0.0.1', ready));
   t.after(() => { app.close(); db.close(); });
   const { port } = app.address() as AddressInfo;
@@ -50,6 +50,17 @@ async function fixture(t: TestContext, env: NodeJS.ProcessEnv = {}) {
     });
   return { port, call };
 }
+
+test('only an explicitly shared, non-sample dashboard offers live embeds', async (t) => {
+  for (const [mode, sample, expected] of [['0', false, false], ['1', false, true], ['1', true, false]] as const) {
+    const { port } = await fixture(t, { LEIDO_PUBLIC: mode }, sample);
+    const res = await fetch('http://127.0.0.1:' + port + '/');
+    assert.equal(res.status, 200);
+    const page = await res.text();
+    assert.ok(page.includes('id="share" data-live="' + expected + '"'));
+    assert.ok(page.includes('<script src="/share.js"></script>'));
+  }
+});
 
 test('local reading works from localhost and loopback without public caching or cross-origin embeds', async (t) => {
   const { call, port } = await fixture(t);

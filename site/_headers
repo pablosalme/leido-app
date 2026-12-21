@@ -8,3 +8,9 @@
   Cache-Control: public, max-age=604800
 /demo/*
   X-Robots-Tag: noindex
+/demo/widget.js
+  Access-Control-Allow-Origin: *
+/demo/dashboard.json
+  Access-Control-Allow-Origin: *
+/demo/covers/*
+  Access-Control-Allow-Origin: *

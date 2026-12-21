@@ -1,6 +1,21 @@
 # Embedding
 
-You can save a local SVG as an image. Live cross-site embedding requires [intentional public sharing](getting-started.md#optional-public-sharing). This exposes all visible reading data to anyone who can reach the server. Replace `https://your-leido.example` with your own HTTPS address. Do not copy a localhost address into a public page. [Try the five views and cards](https://leido.pabsalme.com/demo/?lang=en#widget) using sample data.
+Choose **Share your reading** to download a PNG, or save the local SVG. Cards generated on a private installation use local filenames for Markdown and HTML. Put the PNG alongside the page that uses it. Live cross-site embedding requires [intentional public sharing](getting-started.md#optional-public-sharing). This exposes all visible reading data to anyone who can reach the server. Replace `https://your-leido.example` with your own HTTPS address. Do not copy a localhost address into a public page. [Try the five views and cards](https://leido.pabsalme.com/demo/?lang=en#widget) using sample data.
+
+## Sample embeds
+
+The [card picker](https://leido.pabsalme.com/demo/?lang=en#share) and [widget editor](https://leido.pabsalme.com/demo/?lang=en#widget) generate working examples for GitHub and external websites. The samples below always show the fictional demo library. The sample widget requests only static assets from the demo, even if a different `src` is set.
+
+```md
+![Reading now · Leído demo](https://leido.pabsalme.com/demo/cards/en/current.svg)
+```
+
+```html
+<script src="https://leido.pabsalme.com/demo/widget.js" crossorigin="anonymous" defer></script>
+<leido-widget view="current" lang="en"></leido-widget>
+```
+
+Use the script served by your own installation when you want to show your personal reading live. A public address exposes all visible reading data. Review your privacy settings first.
 
 ## Widget
 

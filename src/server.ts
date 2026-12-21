@@ -25,7 +25,9 @@ import { addDays, calendar, currentBook, dayKey, snapshot, stats } from './stats
 import { bookTime, type Period, readingTime } from './time.ts';
 
 const WIDGET = readFileSync(new URL('../public/widget.js', import.meta.url));
+const SHARE = readFileSync(new URL('../public/share.js', import.meta.url));
 const HOME = readFileSync(new URL('../public/index.html', import.meta.url));
+const SHARED_HOME = Buffer.from(HOME.toString().replace('id="share" data-live="false"', 'id="share" data-live="true"'));
 const SETUP = readFileSync(new URL('../public/setup.html', import.meta.url));
 const FAVICON = readFileSync(new URL('../public/favicon.svg', import.meta.url));
 
@@ -399,9 +401,10 @@ export function createApp(context: Context): Server {
         res.end();
         return;
       }
-      return send(res, 200, HOME, 'text/html; charset=utf-8', 60);
+      return send(res, 200, config.publicMode && !context.sample ? SHARED_HOME : HOME, 'text/html; charset=utf-8', 60);
     }
     if (path === '/favicon.svg' || path === '/favicon.ico') return send(res, 200, FAVICON, 'image/svg+xml', 86_400);
+    if (path === '/share.js') return send(res, 200, SHARE, 'text/javascript; charset=utf-8', 300);
     if (path === '/widget.js') return send(res, 200, WIDGET, 'text/javascript; charset=utf-8', 300);
 
     const cover = path.match(/^\/cover\/([A-Za-z0-9_-]{1,64})$/);

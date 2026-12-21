@@ -102,7 +102,8 @@ html:not(.js) :is(.copy,figcaption button,.keys) { display:none }
 h2 { font-size:clamp(44px,4.7vw,64px) }
 h3 { font-size:clamp(28px,2.4vw,36px);letter-spacing:-.024em;font-weight:510;margin:18px 0 10px }
 .steps { list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:44px 0 36px;padding:0;gap:6% }
-.steps li { min-width:0 }
+.steps li { min-width:0;display:flex;flex-direction:column;align-items:flex-start }
+.try-link { display:inline-flex;align-items:center;margin-top:auto;padding-top:12px;min-height:44px;color:var(--accent);font-weight:550;font-size:15px;letter-spacing:-.015em }
 .steps svg { width:48px;height:42px;stroke-width:2 }
 .steps .ribbon { fill:var(--amber);stroke:none }
 .steps p,.duo p:not(.eyebrow) { color:var(--copy);letter-spacing:-.01em;line-height:1.65;text-wrap:pretty;max-width:45ch }

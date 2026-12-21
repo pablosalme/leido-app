@@ -45,7 +45,7 @@ for (const line of checks) {
       mkdirSync(dirname(to), { recursive: true });
       copyFileSync(join(root, file), to);
     };
-    for (const file of ['package.json', 'LICENSE', 'SECURITY.md', 'README.md']) copy(file);
+    for (const file of ['package.json', 'LICENSE', 'SECURITY.md', 'README.md', 'site/share.png']) copy(file);
     for (const [dir, allowed] of [
       ['src', /\.ts$/], ['public', /\.(html|svg|js)$/], ['docs', /\.md$/], ['assets', /\.svg$/],
     ] as const) {

@@ -36,7 +36,17 @@ La beta utiliza interfaces privadas de Amazon y se ha probado con una cuenta rea
 - Si Amazon solicita una comprobación, Leído pausa las consultas. Complétala en Amazon. Introduce el código de reintento de la ventana de Leído en el panel local o ejecuta el comando `poll` indicado abajo. Nunca escribas un código de Amazon en el panel. Si pide esperar, Leído respeta el plazo aunque lo reinicies. Si la sesión ha caducado, vuelve a abrir Leído y sigue el enlace de configuración.
 - Para recuperar sesiones anteriores puedes solicitar tus datos de Kindle a Amazon, descomprimirlos e importar la carpeta con `import "ruta de la carpeta"`. Usa solo exportaciones de tu propia cuenta. Puedes repetir la importación sin duplicar sesiones.
 
-## 4. Consultar, desconectar o borrar
+## 4. Compartir lo que lees
+
+Abre **Compartir** en tu panel o [pruébalo con datos ficticios](https://leido.pabsalme.com/demo/?lang=es#share). Elige una de las once tarjetas y comprueba la vista previa. Cada tarjeta incluye información diferente.
+
+- **GitHub.** Pulsa **Descargar PNG**, guarda el archivo junto al README de tu perfil y pega la línea de **Copiar Markdown**. Sustituye el PNG para actualizarlo. Si has activado el acceso público y abres el panel en tu dominio HTTPS público, el Markdown enlaza la tarjeta SVG que se va actualizando. GitHub puede guardar en caché la versión anterior.
+- **X.** Descarga el PNG y adjúntalo a tu publicación. Leído genera la imagen en el navegador. Tú eliges si la subes y quién la ve.
+- **Mi web.** En privado puedes usar un PNG con su etiqueta de imagen. Para mostrar la lectura en vivo tienes que publicar tu instalación en una URL HTTPS accesible. Puedes [configurar un widget de ejemplo](https://leido.pabsalme.com/demo/?lang=es#widget) antes de decidirte.
+
+Hacer pública la instalación permite consultar también el resto de tus lecturas visibles y tu actividad. Si quieres compartir solo una tarjeta, usa la imagen fija. El código de la demo siempre usa libros de ejemplo.
+
+## 5. Consultar, desconectar o borrar
 
 En una terminal abierta en la carpeta extraída, añade el comando que quieras al archivo de inicio de tu sistema. Por ejemplo, para volver a intentar la sincronización tras verificar tu identidad, usa `./Leido.command poll` en macOS, `.\Leido.cmd poll` en PowerShell o `./Leido.sh poll` en Linux. En una instalación desde el código usa `node src/cli.ts poll`.
 
@@ -55,7 +65,7 @@ Antes de cambiar de cuenta, detén Leído y ejecuta `logout`. Elimina también e
 Con Git y [Node.js](https://nodejs.org/) 24 o posterior, ejecuta en una carpeta nueva y privada
 
 ```sh
-git clone --branch v0.1.0-beta.1 --depth 1 https://github.com/pablosalme/leido-app.git
+git clone --branch v0.1.0-beta.2 --depth 1 https://github.com/pablosalme/leido-app.git
 cd leido-app
 npm start
 ```
@@ -64,11 +74,11 @@ Para probar la demo local sin conectar ninguna cuenta, sustituye la última lín
 
 Con Docker Compose, sustituye la última línea por `docker compose up`. Abre el enlace local del registro. El volumen `leido-data` conserva la biblioteca al recrear el contenedor. Para un equipo remoto, usa un túnel SSH a su puerto local o el inicio de sesión por terminal de la [guía de Docker](getting-started.md#docker). Evita exponer el puerto al público.
 
-También puedes descargar una [imagen de Docker preparada](https://github.com/pablosalme/leido-app/releases/tag/v0.1.0-beta.1). Elige AMD64 para Intel o AMD y ARM64 para equipos ARM de 64 bits. Este ejemplo usa AMD64.
+También puedes descargar una [imagen de Docker preparada](https://github.com/pablosalme/leido-app/releases/tag/v0.1.0-beta.2). Elige AMD64 para Intel o AMD y ARM64 para equipos ARM de 64 bits. Este ejemplo usa AMD64.
 
 ```sh
-docker load -i leido-0.1.0-beta.1-docker-amd64.tar.gz
-docker run --name leido --restart unless-stopped -p 127.0.0.1:8787:8787 -v leido-data:/data leido:0.1.0-beta.1
+docker load -i leido-0.1.0-beta.2-docker-amd64.tar.gz
+docker run --name leido --restart unless-stopped -p 127.0.0.1:8787:8787 -v leido-data:/data leido:0.1.0-beta.2
 ```
 
 ## Privacidad

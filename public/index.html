@@ -187,6 +187,37 @@
   button { font: 700 12px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; min-height: 40px; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 7px; background: transparent; color: var(--ink); cursor: pointer; }
   button:hover, button:active { background: var(--ink); color: var(--face); }
 
+  #share { scroll-margin-top: 18px; padding-bottom: clamp(18px, 3vw, 36px); }
+  #share .masthead { flex-wrap: wrap; gap: 8px; }
+  .share-layout { margin-top: clamp(16px, 3vw, 28px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); grid-template-areas: "choices art" "tools art"; grid-template-rows: auto 1fr; gap: 16px clamp(18px, 4vw, 56px); }
+  .share-choices { grid-area: choices; }
+  .share-tools { grid-area: tools; }
+  .share-tabs { display: flex; padding: 3px; border: 1.5px solid var(--ink); border-radius: 9px; }
+  .share-tabs button { flex: 1; border: 0; border-radius: 6px; padding-inline: 4px; background: transparent; color: var(--ink); }
+  .share-tabs button[aria-pressed=true], .share-actions button:first-of-type, #share-x[aria-pressed=true] { background: var(--ink); color: var(--face); }
+  #share button, .copy-widget { font-size: 15px; letter-spacing: -.01em; text-transform: none; min-height: 44px; }
+  #share button:hover, .copy-widget:hover { text-decoration: underline; text-underline-offset: .21em; }
+  .share-picker label { display: block; font-size: 15px; font-weight: 700; margin: 18px 0 6px; }
+  .share-picker select { width: 100%; padding: 10px 8px; min-height: 46px; color: var(--ink); font: inherit; background: var(--field); border-radius: 6px; border: 1.5px solid var(--ink); }
+  .share-preview { grid-area: art; align-self: center; display: grid; place-items: center; min-width: 0; min-height: 130px; }
+  .share-preview img { width: auto; height: auto; max-width: 100%; max-height: 430px; object-fit: contain; }
+  .share-preview leido-widget { min-width: 0; width: 100%; max-width: 460px; }
+  .share-details, .share-safety { font-size: 15px; text-wrap: pretty; }
+  .share-safety { color: var(--mut); margin-top: 6px; font-size: 14px; }
+  #share-code, #widget-code { margin: 14px 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 var(--mono); background: var(--field); border-radius: 6px; border: 1px solid var(--rule); user-select: all; }
+  #share-code:not([hidden]), #widget-code { display: block; }
+  .share-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
+  .share-actions button { padding: 10px 12px; }
+  .share-actions a { display: inline-flex; min-height: 44px; align-items: center; font-size: 14px; }
+  .share-result { min-height: 1.5em; font-weight: 700; font-size: 14px; }
+  @media (max-width: 760px) {
+    .share-layout { display: flex; flex-direction: column; }
+    .share-preview { width: 100%; min-height: 48px; }
+    .share-preview img { max-height: 310px; }
+    #share button { font-size: 14px; }
+  }
+  @media (forced-colors: active) { .share-tabs button[aria-pressed=true] { outline: 2px solid Highlight; } }
+
   /* Sharing: the same screen without the case. */
   .sheet { max-width: 1080px; margin: clamp(20px, 4vw, 42px) auto 0; border-radius: 14px; padding: 0 clamp(14px, 4%, 44px) 36px; box-shadow: 0 0 0 1px #0000002e, 0 10px 24px -14px #0005; --u: 1.05px; }
   .sheet .masthead h2 { font: 700 clamp(21px, 3vw, 32px)/1.1 var(--sans); letter-spacing: -.035em; }
@@ -317,6 +348,7 @@
     <p id="synced"></p>
     <nav aria-label="Share" data-i18n-label="share">
       <ul>
+        <li><a href="#share" data-i18n="share">Share</a></li>
         <li><a href="#cards" data-i18n="cards">Cards</a></li>
         <li><a href="#widget" data-i18n="widget">Website widget</a></li>
         <li><a href="#agents" data-i18n="agents">AI agents</a></li>
@@ -328,9 +360,11 @@
 </div>
 </div>
 
-<div class="sheet" aria-labelledby="share-title" role="region">
+<section class="sheet" id="share" data-live="false" aria-labelledby="share-title" hidden></section>
+
+<div class="sheet" aria-labelledby="more-title" role="region">
   <header class="masthead">
-    <h2 id="share-title" data-i18n="shareTitle">Put it anywhere</h2>
+    <h2 id="more-title" data-i18n="shareTitle">More formats</h2>
     <p>SVG · JS · MCP · JSON</p>
   </header>
   <p class="lede" data-i18n="shareLede">Save an SVG to share it once. Live embeds require your own public Leído address. Anyone who can reach it can see your reading.</p>
@@ -362,6 +396,7 @@
 </main>
 
 <script src="/widget.js" crossorigin="anonymous"></script>
+<script src="/share.js"></script>
 <script id="leido-model">
   // Everything the home page decides, without the DOM: what it shows from the
   // one answer it asks the tracker for, and how loading goes. The page only
@@ -536,10 +571,10 @@
       firstTitle: 'No reading yet',
       firstText: 'Leído has not read an Amazon library yet. If you have just connected your account, this page fills in within a few minutes. To connect one, open the setup address printed in the terminal where Leído started.',
       synced: 'Synced', neverSynced: 'Not synced with Amazon yet', share: 'Share', agents: 'AI agents',
-      shareTitle: 'Put it anywhere', shareLede: 'Everything on this page is live data, and every piece can be copied to your website or README.',
+      shareTitle: 'More formats', shareLede: 'Save a snapshot or use a live embed. Live embeds require a publicly reachable installation, which exposes your visible reading data.',
       cardsNote: 'Images for a GitHub README or anywhere that takes an image. Add', or: 'or', cardsNoteEnd: 'to any of them.',
       widgetNote: "One script, then a tag wherever you want it. It follows your visitors' light or dark mode.",
-      agentsNote: 'Give this to any assistant that speaks MCP.', jsonNote: 'Read only, no key needed, and callable from any website.',
+      agentsNote: 'Give this to any assistant that speaks MCP.', jsonNote: 'Read-only data. Access from other sites requires public sharing.',
       copy: 'Copy', copied: 'Copied', copyFailed: 'Select and copy',
       /* reader:en */
       reading: 'Reading', year: 'My year', books: 'Books', activity: 'Activity', lastRead: 'Last read',
@@ -575,10 +610,10 @@
       firstTitle: 'Todavía no hay lecturas',
       firstText: 'Leído aún no ha leído ninguna biblioteca de Amazon. Si acabas de conectar tu cuenta, esta página se llenará en unos minutos. Para conectar una, abre la dirección de configuración que aparece en la terminal donde arrancaste Leído.',
       synced: 'Sincronizado', neverSynced: 'Aún sin sincronizar con Amazon', share: 'Compartir', agents: 'Agentes de IA',
-      shareTitle: 'Llévalo a cualquier parte', shareLede: 'Guarda un SVG para compartirlo una vez. Para mostrarlo en directo necesitas publicar tu instalación de Leído. Cualquier persona con acceso podrá ver tus lecturas.',
+      shareTitle: 'Más formatos', shareLede: 'Guarda un SVG para compartirlo una vez. Para mostrarlo en directo necesitas publicar tu instalación de Leído. Cualquier persona con acceso podrá ver tus lecturas.',
       cardsNote: 'Imágenes para un README de GitHub o cualquier sitio que admita una imagen. Añade', or: 'o', cardsNoteEnd: 'a cualquiera de ellas.',
       widgetNote: 'Un script y luego una etiqueta donde quieras. Sigue el modo claro u oscuro de quien visite tu web.',
-      agentsNote: 'Dáselo a cualquier asistente que hable MCP.', jsonNote: 'Solo lectura, sin clave y se puede llamar desde cualquier web.',
+      agentsNote: 'Dáselo a cualquier asistente que hable MCP.', jsonNote: 'Datos de solo lectura. El acceso desde otras webs requiere activar la publicación.',
       copy: 'Copiar', copied: 'Copiado', copyFailed: 'Selecciona y copia',
       /* reader:es */
       reading: 'Leyendo', year: 'Mi año', books: 'Lecturas', activity: 'Actividad', lastRead: 'Última lectura',
@@ -624,7 +659,34 @@
   const other = document.getElementById('other-lang');
   other.textContent = t.otherLang;
   other.lang = other.hreflang = lang === 'es' ? 'en' : 'es';
-  other.href = `?lang=${other.lang}`;
+  // The fragment can land while only the loading notice is visible. Follow
+  // the expanding dashboard briefly, then leave the reader in control.
+  const sections = ['#share', '#cards', '#widget', '#json', '#agents'];
+  const fragment = () => sections.includes(location.hash) ? location.hash : '';
+  const alternate = new URLSearchParams({ lang: other.lang });
+  const initialShare = new URLSearchParams(location.search).get('to');
+  if (initialShare === 'x' || initialShare === 'site') alternate.set('to', initialShare);
+  other.href = '?' + alternate + fragment();
+  other.addEventListener('click', () => { other.hash = fragment(); });
+  let firstAnchor = fragment();
+  if (firstAnchor) {
+    const cancel = () => { firstAnchor = ''; };
+    for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
+      window.addEventListener(event, cancel, { once: true, passive: true });
+    }
+  }
+  function restoreAnchor() {
+    if (!firstAnchor) return;
+    const target = document.getElementById(firstAnchor.slice(1));
+    if (!target) return;
+    const position = () => {
+      if (firstAnchor && location.hash === firstAnchor) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    requestAnimationFrame(position);
+    const observer = new ResizeObserver(position);
+    observer.observe(document.body);
+    setTimeout(() => { observer.disconnect(); firstAnchor = ''; }, 2500);
+  }
 
   const $ = (id) => document.getElementById(id);
   // Every piece of book data goes in as text, never as markup.
@@ -948,6 +1010,7 @@
     drawStats(view);
     drawBooks(view);
     drawCalendar(view);
+    restoreAnchor();
   }
   const load = LeidoModel.loader(getJson, show);
 
@@ -1022,6 +1085,9 @@
 
   /* ---------- Sharing: cards, the widget, MCP and JSON ---------- */
   const base = location.origin;
+  const host = location.hostname.replace(/\.$/, '').toLowerCase();
+  const live = $('share').dataset.live === 'true' && location.protocol === 'https:' &&
+    host.includes('.') && !/(^|\.)(localhost|local|internal|lan)$|^\d+\.\d+\.\d+\.\d+$/.test(host);
   const withLang = (path) => (lang === 'es' ? `${path}${path.includes('?') ? '&' : '?'}lang=es` : path);
   const copyButton = (button, text) => {
     button.addEventListener('click', async () => {
@@ -1047,14 +1113,20 @@
     if (year === galleryYear) return;
     galleryYear = year;
     const links = LeidoModel.galleryLinks(year);
+    const choose = LeidoShare.mount({ el, root: $('share'), lang, text: t, year,
+      paths: links.cards.map(withLang), script: live ? base + '/widget.js' : null,
+    });
     $('card-list').replaceChildren(...links.cards.map((plain, index) => {
       const label = t.cardNames[index];
       const name = typeof label === 'function' ? label(year) : label;
       const path = withLang(plain);
+      const useCard = el('button', { type: 'button', text: t.share, 'aria-label': t.share + ' · ' + name });
+      useCard.addEventListener('click', () => choose(index));
       return el('section', { class: 'option' }, [
         el('h4', { text: name }),
         el('div', { class: 'preview' }, [watchImage(el('img', { src: path, alt: name, loading: 'lazy' }))]),
-        snippet(`![${name}](${base}${path})`),
+        useCard,
+        live ? snippet(`![${name}](${base}${path})`) : null,
       ]);
     }));
     $('api').textContent = links.api.map((path) => base + path).join('\n');
@@ -1074,7 +1146,7 @@
     const tag = `<leido-widget ${attributes.map(([key, value]) => `${key}="${value}"`).join(' ')}></leido-widget>`;
     return el('section', { class: 'option' }, [el('h4', { text: t.widgetNames[index] }), el('div', { class: 'preview' }, [widget]), snippet(tag)]);
   });
-  $('widget-list').replaceChildren(snippet(`<script src="${base}/widget.js" crossorigin="anonymous" defer><\/script>`), el('div', { class: 'options' }, widgetOptions));
+  $('widget-list').replaceChildren(live ? snippet(`<script src="${base}/widget.js" crossorigin="anonymous" defer><\/script>`) : el('p', { class: 'note', text: LeidoShare.words[lang].private }), el('div', { class: 'options' }, widgetOptions));
 
   const mcp = JSON.stringify({ mcpServers: { leido: { type: 'http', url: `${base}/mcp` } } }, null, 2);
   $('mcp').textContent = mcp;

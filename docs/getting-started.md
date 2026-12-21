@@ -16,7 +16,7 @@ The website is a sample. To track your own books, run Leído on a computer you c
 | Windows | x64 for most PCs, ARM64 on Windows on Arm | `Leido.cmd` | `%LOCALAPPDATA%\Leido` |
 | Linux with glibc | x64 on Intel or AMD, ARM64 on 64-bit ARM | `./Leido.sh` | `$XDG_DATA_HOME/leido` or `~/.local/share/leido` |
 
-These beta launchers are unsigned. If your system blocks a launcher, keep system protections enabled and use the source instructions below. To check a download, compare its hash with `SHA256SUMS` from the [release](https://github.com/pablosalme/leido-app/releases/tag/v0.1.0-beta.1). Use `shasum -a 256 <file>` on macOS, `Get-FileHash <file>` in PowerShell or `sha256sum <file>` on Linux.
+These beta launchers are unsigned. If your system blocks a launcher, keep system protections enabled and use the source instructions below. To check a download, compare its hash with `SHA256SUMS` from the [release](https://github.com/pablosalme/leido-app/releases/tag/v0.1.0-beta.2). Use `shasum -a 256 <file>` on macOS, `Get-FileHash <file>` in PowerShell or `sha256sum <file>` on Linux.
 
 Press **Ctrl+C** to stop. Open the same launcher again to resume. To upgrade, stop the old copy, back up your data privately and open the new release. Your profile lives outside the extracted folder. Leído does not install a background service.
 
@@ -25,7 +25,7 @@ Press **Ctrl+C** to stop. Open the same launcher again to resume. To upgrade, st
 Install [Node.js](https://nodejs.org/) 24 or newer. In a private directory, use Git to check out the beta.
 
 ```sh
-git clone --branch v0.1.0-beta.1 --depth 1 https://github.com/pablosalme/leido-app.git
+git clone --branch v0.1.0-beta.2 --depth 1 https://github.com/pablosalme/leido-app.git
 cd leido-app
 npm start
 ```
@@ -36,11 +36,11 @@ The source version stores data in `./data` by default. To explore five sample bo
 
 Use the Git checkout above and run `docker compose up` instead of `npm start`. Use a recent Docker Compose v2 with support for optional environment files. The default mapping is `127.0.0.1:8787:8787`. Keep the named volume `leido-data` to preserve the database between upgrades. To run in the background, use `docker compose up -d` and read the private link with `docker compose logs leido`.
 
-You can also [download a prebuilt image](https://github.com/pablosalme/leido-app/releases/tag/v0.1.0-beta.1). Pick AMD64 for Intel or AMD, or ARM64 for 64-bit ARM. Check the hash and load only the matching image. For example, on an AMD64 host run
+You can also [download a prebuilt image](https://github.com/pablosalme/leido-app/releases/tag/v0.1.0-beta.2). Pick AMD64 for Intel or AMD, or ARM64 for 64-bit ARM. Check the hash and load only the matching image. For example, on an AMD64 host run
 
 ```sh
-docker load -i leido-0.1.0-beta.1-docker-amd64.tar.gz
-docker run --name leido --restart unless-stopped -p 127.0.0.1:8787:8787 -v leido-data:/data leido:0.1.0-beta.1
+docker load -i leido-0.1.0-beta.2-docker-amd64.tar.gz
+docker run --name leido --restart unless-stopped -p 127.0.0.1:8787:8787 -v leido-data:/data leido:0.1.0-beta.2
 ```
 
 Use a dedicated Docker network with trusted workloads. The server listens inside the container so Docker can forward the host’s loopback port. Binding Docker’s host port to all interfaces can expose your local service. When changing ports, use the same internal and external port and set `LEIDO_PORT` accordingly.
@@ -90,9 +90,15 @@ For previous sessions, request your Kindle data from Amazon’s data export serv
 3. For another account, choose an empty `LEIDO_DATA_DIR` or a different Docker volume. Use a separate profile per reader.
 4. To permanently erase the retained local history, first stop every client using the database, run `logout`, then `delete-history --confirm`. Backups, shared copies and Amazon’s own data are unaffected.
 
-With Compose, use `docker compose stop`, then `docker compose run --rm leido logout`. For intentional deletion only, run `docker compose run --rm leido delete-history --confirm` while the service is stopped. For a container started with `docker run`, stop it and run a one-off container with the **same volume** and command, for example `docker run --rm -v leido-data:/data leido:0.1.0-beta.1 logout`.
+With Compose, use `docker compose stop`, then `docker compose run --rm leido logout`. For intentional deletion only, run `docker compose run --rm leido delete-history --confirm` while the service is stopped. For a container started with `docker run`, stop it and run a one-off container with the **same volume** and command, for example `docker run --rm -v leido-data:/data leido:0.1.0-beta.2 logout`.
 
 A known history cannot be attached to a different or unidentified reader. If an older history has no reader identifier, confirm ownership in local setup or use `login --reuse-history` only if you know it belongs to that account. A failed account switch may have left an extra device in Amazon. Remove that device manually.
+
+## Sharing a snapshot
+
+Choose **Share your reading** in the dashboard. The [demo](https://leido.pabsalme.com/demo/?lang=en#share) lets you try the controls with five sample books. On X, download the PNG and attach it yourself. For GitHub or a static website, save the PNG next to your README or HTML file and paste the generated Markdown or HTML. Replace the image to update it.
+
+Downloads are rendered in your browser. Review the visible titles and activity on the card before posting it. No public server is needed to share a still image.
 
 ## Optional public sharing
 

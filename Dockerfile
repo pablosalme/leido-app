@@ -2,7 +2,7 @@ FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d68
 LABEL org.opencontainers.image.title="Leído" \
       org.opencontainers.image.source="https://github.com/pablosalme/leido-app" \
       org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.version="0.1.0-beta.1"
+      org.opencontainers.image.version="0.1.0-beta.2"
 WORKDIR /app
 COPY package.json LICENSE ./
 COPY src ./src

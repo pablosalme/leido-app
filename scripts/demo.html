@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <title>Demo · Leído</title>
-<noscript><style>#widget, #cards, .statusbar { display: none; }</style></noscript>
+<noscript><style>#share, #widget, #cards, .statusbar { display: none; }</style></noscript>
 <style>
   /* reader:styles */
   /* The links sit outside the bezel, leaving the reading screen intact. */
@@ -45,7 +45,9 @@
   .frame input { width: 19px; height: 19px; margin: 0; accent-color: var(--ink); }
   #widget-list { width: 100%; min-width: 0; max-width: 460px; justify-self: center; }
   #card-list { columns: 2; column-gap: clamp(24px, 4vw, 48px); margin-top: 6px; }
-  .card { display: block; break-inside: avoid; padding-top: 26px; text-decoration: none; }
+  .card-shell { break-inside: avoid; padding-top: 26px; }
+  .card-shell button { margin-top: 10px; }
+  .card { display: block; text-decoration: none; }
   .card h3 { margin: 0 0 10px; font-size: 16px; }
   .card h3 span { margin-left: .5em; font-weight: 400; }
   .card img { display: block; max-width: 100%; height: auto; }
@@ -58,7 +60,7 @@
     .try { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .controls { width: 100%; max-width: 460px; justify-self: center; }
     #card-list { columns: 1; }
-    .card { max-width: 460px; margin: 0 auto; }
+    .card-shell { max-width: 460px; margin: 0 auto; }
   }
   @media (max-width: 500px) {
     .site-nav { column-gap: 12px; }
@@ -81,6 +83,7 @@
     <a class="home" id="home" href="/?lang=en">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10H2M9 3l-7 7 7 7"/></svg>Leído
     </a>
+    <a href="#share" data-i18n="share">Share</a>
     <a id="other-lang" href="?lang=es" hreflang="es" lang="es">Español</a>
     <a class="install" href="/?lang=en#install" data-i18n="install">Install Leído</a>
   </nav>
@@ -101,6 +104,7 @@
         <p id="synced"></p>
         <nav aria-label="Examples" data-i18n-label="examples">
           <ul>
+            <li><a href="#share" data-i18n="share">Share</a></li>
             <li><a href="#widget" data-i18n="widget">Website widget</a></li>
             <li><a href="#cards" data-i18n="cards">Cards</a></li>
             <li><a href="./dashboard.json" data-i18n="json">Sample JSON</a></li>
@@ -110,6 +114,7 @@
     </div>
   </div>
 
+  <section class="sheet" id="share" aria-labelledby="share-title" hidden></section>
   <section class="sheet" id="widget" aria-labelledby="widget-title">
     <header class="masthead"><h2 id="widget-title" data-i18n="widget">Website widget</h2><p>JS</p></header>
     <div class="try">
@@ -129,6 +134,9 @@
       </div>
       <div id="widget-list"></div>
     </div>
+    <code id="widget-code" tabindex="0"></code>
+    <button class="copy-widget" type="button" id="copy-widget">Copy HTML</button>
+    <p class="share-result" id="widget-result" role="status"></p>
   </section>
 
   <section class="sheet" id="cards" aria-labelledby="cards-title">

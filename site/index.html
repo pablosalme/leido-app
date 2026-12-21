@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Leído · Tus lecturas de Kindle en cifras</title>
-  <meta name="description" content="Sigue el progreso, el ritmo y el tiempo de tus lecturas de Kindle sin apuntar nada. Prueba la demo de Leído o descarga la beta gratuita para tu equipo.">
-  <meta property="og:title" content="Leído · Tus lecturas de Kindle en cifras">
-  <meta property="og:description" content="Descubre tu ritmo, tus rachas y cuánto te queda para terminar cada libro. Gratis y de código abierto.">
+  <title>Leído · Tu Kindle en tu perfil</title>
+  <meta name="description" content="Comparte lo que lees en Kindle con una tarjeta para tu README de GitHub, una imagen para X o un widget para tu web. Prueba la demo sin registrarte.">
+  <meta property="og:title" content="Leído · Tu Kindle en tu perfil">
+  <meta property="og:description" content="Una tarjeta para tu perfil de GitHub, una imagen para X y un widget para tu web. Leído recoge el progreso de tu Kindle.">
   <meta property="og:url" content="https://leido.pabsalme.com/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://leido.pabsalme.com/share.png">
-  <meta property="og:image:alt" content="Leído muestra el progreso y el ritmo de lectura de Don Quijote en una pantalla de tinta electrónica.">
+  <meta property="og:image:alt" content="Un marcapáginas y un lector de tinta electrónica presentan una tarjeta de Leído con el progreso del Quijote en un README de GitHub.">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -40,7 +40,7 @@
   <header class="wrap mast">
     <a class="brand" href="#start"><svg aria-hidden="true"><use href="#bookmark"/></svg>Leído</a>
     <nav aria-label="Navegación" data-label="Navigation">
-      <a href="#how" data-en="How it works">Cómo funciona</a>
+      <a href="#how" data-en="Sharing">Compartir</a>
       <a href="#install" data-en="Download">Descargar</a>
       <a href="#faq" data-en="FAQ">Preguntas</a>
     </nav>
@@ -54,11 +54,11 @@
   <main id="start">
     <section class="wrap hero" aria-labelledby="headline">
       <div class="intro">
-        <p class="eyebrow"><span class="live" aria-hidden="true"></span><span data-en="Kindle reading tracker">Seguimiento de lectura para Kindle</span></p>
-        <h1 id="headline"><span data-en="Your reading,">Tu lectura,</span><br><em data-en="in numbers.">en cifras.</em></h1>
-        <p class="desc" data-en="Leído tracks your Kindle progress, reading pace and streaks. See how long you have left in each book without logging a single page.">Leído registra tu progreso en Kindle, calcula tu ritmo y te dice cuánto te queda para terminar cada libro. Sin apuntar nada.</p>
+        <p class="eyebrow"><span class="live" aria-hidden="true"></span><span data-en="Kindle reading cards">Tarjetas de lectura para Kindle</span></p>
+        <h1 id="headline"><span data-en="Your books,">Tu Kindle,</span><br><em data-en="your profile.">en tu perfil.</em></h1>
+        <p class="desc" data-en="Show what you’re reading on GitHub, on X or on your own website. Leído turns your synced Kindle progress into a card with the cover, your pace and time left.">Enseña lo que lees en GitHub, en X o en tu web. Leído convierte el progreso que sincroniza tu Kindle en una tarjeta con la portada, tu ritmo y el tiempo que te queda.</p>
         <div class="actions">
-          <a class="button primary demo" href="/demo/?lang=es"><span data-en="Explore the demo">Ver la demo</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+          <a class="button primary demo" href="/demo/?lang=es#share"><span data-en="Try the cards">Probar tarjetas</span><svg aria-hidden="true"><use href="#right"/></svg></a>
           <a class="button" href="#install"><svg aria-hidden="true"><use href="#download"/></svg><span data-en="Get Leído">Descargar Leído</span></a>
         </div>
         <p class="caption"><span data-en="Free and open source">Gratis y de código abierto</span><span class="sep">·</span><a href="https://github.com/pablosalme/leido-app/releases/tag/v{{version}}">Beta {{beta}}</a></p>
@@ -84,32 +84,35 @@
       </figure>
     </section>
     <section class="wrap explain" id="how" aria-labelledby="how-title">
-      <h2 id="how-title" data-en="How it works">Cómo funciona</h2>
-      <ol class="steps">
+      <h2 id="how-title" data-en="Where will you share it?">¿Dónde lo compartes?</h2>
+      <ul class="steps">
         <li>
-          <svg aria-hidden="true" viewBox="0 0 56 48"><rect x="7" y="6" width="42" height="29" rx="3"/><path d="M3 40h50M22 35h12M28 12v16m-6-6 6 6 6-6"/></svg>
-          <h3 data-en="Open Leído">Abre Leído</h3>
-          <p data-en="Download it for your computer and open the launcher. Your dashboard lives in your browser, on your own machine.">Descárgalo en tu ordenador y abre el archivo de inicio. El panel se abre en el navegador de tu propio equipo.</p>
+          <svg aria-hidden="true" viewBox="0 0 56 48"><rect x="4" y="5" width="48" height="38" rx="4"/><path d="M4 15h48M11 10h1M17 10h1m2 12-6 6 6 6m16-12 6 6-6 6m-6-14-4 16"/></svg>
+          <h3 data-en="On GitHub">En GitHub</h3>
+          <p data-en="Add a reading card to your profile README. Use a PNG, or point the Markdown to your public Leído URL so the card can change without another commit.">Añade una tarjeta al README de tu perfil. Puedes subir un PNG o enlazar tu URL pública de Leído para que la tarjeta cambie sin hacer otro commit.</p>
+          <a class="try-link demo" href="/demo/?lang=es#share" data-en="Try the Markdown →">Probar el Markdown →</a>
         </li>
         <li>
-          <svg aria-hidden="true" viewBox="0 0 56 48"><rect x="5" y="3" width="30" height="40" rx="4"/><path d="M10 9h20v24H10zm8 29h4M40 11c9 0 9 10 9 10m0 0-5-5m5 5 4-6M52 27c0 8-11 9-11 9m0 0 6 4m-6-4 4-6"/></svg>
-          <h3 data-en="Connect your Kindle">Conecta tu Kindle</h3>
-          <p data-en="Sign in on Amazon and paste the return address into your local setup. Leído never gets your password.">Inicia sesión en Amazon y pega la dirección de vuelta en tu instalación. Leído nunca recibe tu contraseña.</p>
+          <svg aria-hidden="true" viewBox="0 0 56 48"><rect x="5" y="6" width="46" height="36" rx="4"/><circle cx="18" cy="17" r="4"/><path d="m6 37 12-11 8 7 11-13 13 14"/></svg>
+          <h3 data-en="On X">En X</h3>
+          <p data-en="Download a picture of your current book, your bookshelf or your year in reading. Attach it to a post while keeping the rest of your library private.">Descarga una imagen de tu libro actual, tu estantería o tu año de lectura. Adjúntala a un post sin hacer público el resto de tu biblioteca.</p>
+          <a class="try-link demo" href="/demo/?lang=es&amp;to=x#share" data-en="Choose a PNG →">Elegir un PNG →</a>
         </li>
         <li>
-          <svg aria-hidden="true" viewBox="0 0 56 48"><path d="M28 12C21 7 11 7 5 8v29c8-1 16-1 23 4 7-5 15-5 23-4V8c-6-1-16-1-23 4Zm0 0v29M11 16q6-1 11 2m-11 5q6-1 11 2"/><path class="ribbon" d="M36 8V3h9v21l-4.5-4-4.5 4Z"/></svg>
-          <h3 data-en="Keep reading">Sigue leyendo</h3>
-          <p data-en="Leave Leído running while you read. Whenever your Kindle syncs, Leído can pick up progress and estimate your pace.">Deja Leído abierto mientras lees. Cuando tu Kindle se sincronice, Leído podrá detectar el avance y estimar tu ritmo.</p>
+          <svg aria-hidden="true" viewBox="0 0 56 48"><rect x="6" y="4" width="44" height="40" rx="4"/><path d="M12 14h18M12 21h14M12 35h8m6 0h18m-14-5v-6m6 6V13m6 17V19"/><path class="ribbon" d="M34 0h9v12l-4.5-3-4.5 3Z"/></svg>
+          <h3 data-en="On your website">En tu web</h3>
+          <p data-en="Choose what the widget shows, from your latest read to your streak. It adapts to visitor preferences and reads updates from your public installation.">Elige qué enseña el widget, desde tu última lectura hasta tu racha. Se adapta al tema de tu web y consulta tu instalación pública para actualizarse.</p>
+          <a class="try-link demo" href="/demo/?lang=es#widget" data-en="Customize the widget →">Personalizar el widget →</a>
         </li>
-      </ol>
-      <a class="textlink demo" href="/demo/?lang=es"><span data-en="Try the dashboard with sample books">Prueba el panel con libros de ejemplo</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </ul>
+      <a class="textlink demo" href="/demo/?lang=es"><span data-en="Explore the sample dashboard">Ver el panel de ejemplo</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </section>
     <section class="download-zone" id="install" aria-labelledby="download-title">
       <div class="wrap duo">
         <div>
           <p class="eyebrow">Beta {{beta}}</p>
           <h2 id="download-title" data-en="Get Leído">Descarga Leído</h2>
-          <p data-en="Choose your computer. The packages include Node.js. Extract the whole folder, open the launcher and keep its window open to track your reading.">Elige tu equipo. Los paquetes incluyen Node.js. Extrae toda la carpeta, abre el archivo de inicio y deja la ventana abierta para registrar tus lecturas.</p>
+          <p data-en="The app includes Node.js. Extract the whole folder, open the launcher and sign in on Amazon. Leave Leído running on your computer to pick up new Kindle progress.">El paquete incluye Node.js. Extrae la carpeta completa, abre el archivo de inicio y conéctate en Amazon. Deja Leído abierto en tu equipo para que registre el progreso del Kindle.</p>
           <a class="textlink guide" href="https://github.com/pablosalme/leido-app/blob/main/docs/inicio.md"><span data-en="Setup guide">Guía de instalación</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <div class="platforms">
@@ -175,7 +178,7 @@ docker compose up</code></pre>
         </details>
         <details>
           <summary><span data-en="Can I share my progress?">¿Puedo compartir mi progreso?</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>
-          <p data-en="You can save an SVG card as an image. If you choose to publish your tracker, you can also embed a live widget, use the JSON API or connect tools through MCP.">Puedes guardar una tarjeta SVG como imagen. Si decides publicar tu instalación, también puedes insertar un widget en tu web, usar la API JSON o conectar herramientas por MCP.</p>
+          <p data-en="Save a PNG or SVG to share just that image. Live cards and widgets need a public HTTPS address for your installation. Anyone who can reach that address can read your visible library, progress and activity.">Guarda un PNG o SVG para compartir solo esa imagen. Para las tarjetas y widgets en vivo, tu instalación necesita una dirección HTTPS pública. Quien tenga acceso a ella podrá ver tu biblioteca visible, tu progreso y tu actividad.</p>
         </details>
         <details>
           <summary><span data-en="Is this an official Amazon app?">¿Es una aplicación oficial de Amazon?</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>

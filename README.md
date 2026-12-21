@@ -2,21 +2,37 @@
   <img src="assets/wordmark.svg" width="260" alt="Leído">
 </p>
 <p align="center">
-  <strong>See what you read on Kindle, how fast you read and how long each book takes.</strong><br>
-  A private reading dashboard for your computer, with optional SVG cards, a widget, a JSON API and MCP tools.
+  <strong>Show what you’re reading on your GitHub profile, on X or on your own website.</strong><br>
+  Leído turns your synced Kindle progress into a reading card. Keep a snapshot or let the same URL follow you from book to book.
 </p>
 <p align="center">
-  <a href="https://leido.pabsalme.com/demo/?lang=en">Try the demo</a> ·
+  <a href="https://leido.pabsalme.com/demo/?lang=en#share">Try the cards</a> ·
   <a href="https://leido.pabsalme.com/?lang=en#install">Download</a> ·
   <a href="docs/getting-started.md">Setup guide</a> ·
   <a href="docs/inicio.md">Guía en español</a>
 </p>
 
-[![Leído showing a sample Kindle reading card for Don Quijote](site/share.png)](https://leido.pabsalme.com/demo/?lang=en)
+[![A bookmark and an e-reader show a sample Don Quijote card in a GitHub README](site/share.png)](https://leido.pabsalme.com/demo/?lang=en#share)
 
 *Leído* means *read* in Spanish. Connect your own Amazon account once, leave Leído running and read as usual. It checks the positions your Kindle syncs to Amazon and builds a history in a local SQLite database. You do not need to enter books, progress or reading sessions by hand.
 
 **Public beta.** The [online demo](https://leido.pabsalme.com/demo/?lang=en) runs on five sample books. Your own library runs on a computer you control. The Amazon integration has been tried with one real Amazon.es account. Other stores are experimental. Leído uses private interfaces that can change or stop working. Review Amazon’s terms before connecting.
+
+## Share a card
+
+Open **Share your reading** and choose a destination. The online demo has five sample books. Open the same controls on your own computer to use your current read.
+
+- **[GitHub](https://leido.pabsalme.com/demo/?lang=en#share)** · Copy Markdown. With a private installation, download the PNG and commit it alongside your profile README. If you have enabled public sharing and opened your installation at a public HTTPS address, the link points to a live SVG instead. GitHub may cache it.
+- **[X](https://leido.pabsalme.com/demo/?lang=en&to=x#share)** · Choose a card, download a PNG and attach it to your post. You control what you share and when.
+- **[Your website](https://leido.pabsalme.com/demo/?lang=en#widget)** · Customize the widget and copy the HTML. You can try it with fictional data, or embed a public installation of your own.
+
+Paste this into a profile README to try the sample card right away.
+
+```md
+![Reading now · Leído demo](https://leido.pabsalme.com/demo/cards/en/current.svg)
+```
+
+[![Reading now · Leído demo](https://leido.pabsalme.com/demo/cards/en/current.svg)](https://leido.pabsalme.com/demo/?lang=en#cards)
 
 ## What you can see
 
@@ -35,7 +51,7 @@ Leído observes changes in synced position. A long offline session can show up a
 Or use [Node.js](https://nodejs.org/) 24 or newer and Git.
 
 ```sh
-git clone --branch v0.1.0-beta.1 --depth 1 https://github.com/pablosalme/leido-app.git
+git clone --branch v0.1.0-beta.2 --depth 1 https://github.com/pablosalme/leido-app.git
 cd leido-app
 npm start
 ```
@@ -43,7 +59,7 @@ npm start
 Open the local setup link printed in the terminal. Choose your Amazon store, sign in on Amazon and paste the return address into **your own local setup page**. Keep both addresses private.
 
 - **Try it offline** with `npm run demo` in place of `npm start`. This opens a local sample dashboard in memory without touching your data directory.
-- **Run it with Docker** using `docker compose up` in place of `npm start`. Prebuilt images for AMD64 and ARM64 are also in the [beta release](https://github.com/pablosalme/leido-app/releases/tag/v0.1.0-beta.1). See [Docker setup](docs/getting-started.md#docker).
+- **Run it with Docker** using `docker compose up` in place of `npm start`. Prebuilt images for AMD64 and ARM64 are also in the [beta release](https://github.com/pablosalme/leido-app/releases/tag/v0.1.0-beta.2). See [Docker setup](docs/getting-started.md#docker).
 - **Get help** with [setup and troubleshooting](docs/getting-started.md), [configuration](docs/configuration.md) or [a public issue](https://github.com/pablosalme/leido-app/issues). Leave out codes, screenshots of your account and personal library details.
 
 ## Your data
@@ -52,9 +68,9 @@ The default server listens on the local computer. Anyone who can access that loc
 
 Use `logout` to remove local credentials and stop serving the retained history. You can separately revoke the device in Amazon and [erase the local history](docs/getting-started.md#disconnect-or-change-account).
 
-## Share what you choose
+## Live embeds and integrations
 
-Save an SVG card for a one-time update. For a live embed, [enable public sharing](docs/getting-started.md#optional-public-sharing) and use your own HTTPS address. That makes your visible library, progress and reading activity available to anyone who can reach the address. [Hide books](docs/configuration.md#hiding-a-book) before enabling it.
+For a live embed, [enable public sharing](docs/getting-started.md#optional-public-sharing) and use your own HTTPS address. That makes your visible library, progress and reading activity available to anyone who can reach the address. [Hide books](docs/configuration.md#hiding-a-book) before enabling it.
 
 | Use | Example |
 | --- | --- |
