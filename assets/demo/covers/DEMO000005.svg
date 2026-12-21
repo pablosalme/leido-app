@@ -1,0 +1,44 @@
+<svg role="img" aria-label="Don Quijote de la Mancha" xmlns="http://www.w3.org/2000/svg" width="360" height="540" viewBox="0 0 360 540">
+  <title>Don Quijote de la Mancha · Miguel de Cervantes</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1b2221"/><stop offset="1" stop-color="#434941"/></linearGradient>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V4" stroke="#1b201d" stroke-width="2.4"/>
+    </pattern>
+    <g id="blade">
+      <path d="M-3 0L-2-107H1L3 0Z" fill="#141916"/>
+      <path d="M0-102H22L18-29H0Z" fill="#dedfd3" stroke="#151b17" stroke-width="3"/>
+      <path d="M3-100H19M3-89H20M2-78H20M3-65H19M3-53H18M1-41H17M10-103V-29" stroke="#353b35" stroke-width="2"/>
+    </g>
+    <g id="mill">
+      <path fill="#d4d7c8" stroke="#121a16" stroke-width="2" d="M-34-4L-45 113Q-12 124 43 112L32-3Z"/>
+      <path fill="url(#hatch)" d="M0 5Q15 60-10 118Q14 120 43 112L32-3Z"/>
+      <path fill="#171c19" d="M-39-2L-5-32L37 1L41 6Q6 16-40 5ZM-19 116V91Q-11 79-2 91V118ZM-27 21H-20V32H-27ZM10 24H16V35H10Z"/>
+      <path d="M-38 0L-5-32L36 0M-6-40L-5-31M28 0L64 110" fill="none" stroke="#e1e2d6" stroke-width="2"/>
+      <g transform="translate(-6,1) rotate(32)">
+        <use href="#blade"/><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/>
+        <circle r="7" stroke="#dedfd3" stroke-width="3" fill="#1d211f"/>
+      </g>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H360V540H0Z"/>
+  <circle cx="236" cy="298" r="95" fill="#adb1a6"/>
+  <path fill="#888d82" d="M0 370Q106 313 171 358T360 329V458H0Z"/>
+  <path d="M0 377Q91 366 142 359T360 382V459H0Z" fill="#b9bcac"/>
+  <path d="M0 397Q134 362 232 387T360 406V462H0Z" fill="url(#hatch)"/>
+  <use href="#mill" transform="translate(287,330) scale(.43)"/>
+  <use href="#mill" transform="translate(106,293) scale(.92)"/>
+  <path fill="#131915" d="M0 399Q137 379 264 420Q305 435 360 432V540H0Z"/>
+  <path d="M0 411Q167 423 360 386V460H0Z" fill="#697166"/>
+  <path fill="#1a201d" d="M0 402Q174 409 360 450V540H0Z"/>
+  <path d="M8 418L74 426M26 415L120 424M89 415L196 428M97 421L202 434M212 433L301 447M285 430L353 416M283 424L349 408M277 417L343 403" fill="none" stroke="#b7bdaf" stroke-width="1.8"/>
+  <g fill="#eeefe2" text-anchor="middle" font-family="Georgia,serif">
+    <text x="180" y="77" font-size="54" letter-spacing="3">DON</text>
+    <text x="180" y="142" font-size="66" letter-spacing="-2">QUIJOTE</text>
+    <text x="180" y="177" font-size="23" letter-spacing="3.6">DE LA MANCHA</text>
+    <text x="180" y="475" font-size="19" letter-spacing="4">MIGUEL DE</text>
+    <text x="180" y="505" font-size="27" letter-spacing="3">CERVANTES</text>
+  </g>
+  <rect x="14" y="13" width="332" height="514" fill="none" stroke="#d4d5c7" stroke-width="2"/>
+  <path d="M140 197H220M179 192L184 197L179 202L174 197Z" stroke="#e8eada" stroke-width="2"/>
+</svg>

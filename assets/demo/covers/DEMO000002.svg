@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="540" viewBox="0 0 360 540" role="img" aria-label="Solaris">
+  <title>Solaris · Stanisław Lem</title>
+  <defs>
+    <pattern id="sea" width="68" height="11" patternUnits="userSpaceOnUse">
+      <path d="M0 6C17 -1 51 13 68 6" fill="none" stroke="#d3d6c9" stroke-width="3"/>
+    </pattern>
+    <pattern id="vapor" width="4" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 2H4" stroke="#18211d" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="360" height="540" fill="#17211f"/>
+  <ellipse cx="145" cy="248" rx="112" ry="115" fill="#b9bdb0"/>
+  <circle cx="264" cy="212" r="57" fill="#eceddf"/>
+  <circle cx="266" cy="212" r="52" fill="url(#vapor)"/>
+  <path d="M0 300C52 232 138 335 190 288S306 261 360 275V540H0Z" fill="#29302d"/>
+  <path d="M0 297C65 224 145 336 190 288S302 249 360 273V435Q167 409 0 446Z" fill="url(#sea)"/>
+  <path d="M0 361Q84 319 159 358T360 333M0 385Q67 340 187 376T360 354" stroke="#19201c" fill="none" stroke-width="9"/>
+  <path d="M193 296L221 292L217 304H176Z" fill="#e9e9d8"/>
+  <g fill="#eceddf" font-family="Arial,sans-serif" text-anchor="middle">
+    <text x="181" y="94" font-size="61" font-weight="700" letter-spacing="-2">SOLARIS</text>
+    <text x="180" y="493" font-size="25" letter-spacing="2">STANISŁAW LEM</text>
+  </g>
+  <rect x="14" y="13" width="332" height="514" fill="none" stroke="#cecec2" stroke-width="2"/>
+</svg>

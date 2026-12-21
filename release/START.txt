@@ -1,0 +1,47 @@
+Leído   /   https://leido.pabsalme.com
+Español  ·  English below
+
+Extrae la carpeta completa. Abre Leido.command (Mac), Leido.cmd (Windows)
+o ejecuta ./Leido.sh en una terminal (Linux). Si tu sistema bloquea el
+archivo, puedes usar la instalación con Node de la guía. No desactives
+las protecciones de tu sistema.
+
+La primera vez se abre la configuración en el navegador. Si no se abre,
+usa el enlace local que aparece en esta ventana. No compartas ese enlace
+ni la dirección que Amazon te devuelve. El inicio de sesión ocurre en Amazon.
+Conecta tu cuenta únicamente en tu propia instalación.
+
+Deja esta ventana abierta mientras quieras registrar tus lecturas. Pulsa
+Ctrl+C para detener el seguimiento. Vuelve a abrir el mismo archivo para
+continuar. Para actualizar, cierra Leído y usa la carpeta de la nueva versión.
+
+La biblioteca y las credenciales de dispositivo se guardan en la carpeta
+personal indicada abajo. Esta versión no instala un servicio en segundo plano.
+Lee docs/inicio.md y SECURITY.md para conocer los límites, la
+desconexión y los pasos para borrar los datos.
+
+----------------------------
+
+Extract the entire folder. Open Leido.command (Mac), Leido.cmd (Windows)
+or run ./Leido.sh from a terminal (Linux). If the launcher is blocked,
+use the Node instructions in the guide. Keep your system protections on.
+
+Setup opens in your browser on first launch. If it doesn't open, use the
+local address printed in this window. Keep this link and the address
+Amazon returns private. Sign in on Amazon and only connect your account
+to an installation you control.
+
+Keep this window open to track your reading. Press Ctrl+C to stop.
+Reopen the same launcher to resume. To upgrade, stop Leído and use the
+new release folder.
+
+Your library and device credentials live in the user folder below.
+No background service is installed. See docs/getting-started.md and
+SECURITY.md for limitations, disconnecting and data removal.
+
+macOS     ~/Library/Application Support/Leido
+Windows   %LOCALAPPDATA%\Leido
+Linux     $XDG_DATA_HOME/leido or ~/.local/share/leido
+
+Leído is independent of Amazon. Kindle is a trademark of Amazon.com, Inc.
+The bundled Node.js runtime and its licenses are described in LICENSE-node.txt.

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="374" viewBox="0 0 460 374" role="img" aria-label="My year 2026: 4 books read, 59 days read, 34 h 57 min of reading. Current streak: 2 days; year&#39;s best: 11 days. Average per book: 15.3 days. Days per month: January 0, February 0, March 0, April 0, May 0, June 0, July 0, August 0, September 16, October 18, November 16, December 9.">
+<title>My year 2026: 4 books read, 59 days read, 34 h 57 min of reading. Current streak: 2 days; year&#39;s best: 11 days. Average per book: 15.3 days. Days per month: January 0, February 0, March 0, April 0, May 0, June 0, July 0, August 0, September 16, October 18, November 16, December 9.</title>
+<style>svg{--bg:#e3e5dc;--ink:#141615;--muted:#393d38;--rule:#8e948c;--track:#bfc3bb;--quiet:#71756f;--accent:#0e7770;--dim:0;--mark:var(--ink)}@media (prefers-color-scheme: dark){svg{--bg:#232726;--ink:#f1f0df;--muted:#cbccbf;--rule:#81847c;--track:#434744;--quiet:#797d77;--accent:#ebae60;--dim:.13;--mark:var(--ink)}}
+text{font-family:Arial,"Helvetica Neue",Helvetica,"Liberation Sans",Arimo,sans-serif;fill:var(--ink)}
+.m{fill:var(--muted)}.b{font-weight:700}.mono{font-family:Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace}
+.screen{fill:var(--bg)}.ink{fill:var(--ink)}.track{fill:var(--track)}.faint{fill:var(--rule)}.led{fill:var(--accent)}
+.line{fill:none;stroke:var(--ink)}.hair{fill:none;stroke:var(--rule)}.gauge{fill:var(--track);stroke:var(--ink)}
+.tick{stroke:var(--ink)}.tick.on{stroke:var(--bg)}.mark{fill:var(--mark)}.hollow{fill:var(--bg);stroke:var(--mark);stroke-width:1.4}
+.box{fill:none;stroke:var(--ink);stroke-width:1.3}.gap{fill:none;stroke:var(--muted);stroke-dasharray:3 3}.dash{stroke:var(--muted)}
+.dim{fill:#131812;opacity:var(--dim)}.rev{fill:var(--bg)}.quiet{fill:var(--quiet)}
+.d0,.d1 rect,.d2 rect,.du rect{fill:var(--quiet)}.d1 .o{fill:none;stroke:var(--ink);stroke-width:1.5}.d2 path,.d3,.du circle{fill:var(--ink)}
+.df{fill:none;stroke:var(--quiet);stroke-width:1.3}
+</style>
+<defs><linearGradient id="metal" x2="1" y2="1"><stop offset="0" stop-color="#919598"/><stop offset=".25" stop-color="#212426"/><stop offset=".5" stop-color="#101215"/><stop offset=".75" stop-color="#43484c"/><stop offset="1" stop-color="#111315"/></linearGradient>
+<linearGradient id="shell" x2="1" y2="1"><stop offset="0" stop-color="#393b3e"/><stop offset=".333" stop-color="#25272a"/><stop offset=".667" stop-color="#17191c"/><stop offset="1" stop-color="#282a2d"/></linearGradient>
+<linearGradient id="key"><stop offset="0" stop-color="#575b5e"/><stop offset=".333" stop-color="#35383b"/><stop offset=".667" stop-color="#1f2225"/><stop offset="1" stop-color="#161819"/></linearGradient>
+<linearGradient id="glow" x2="1" y2="1"><stop offset="0" stop-opacity=".07"/><stop offset=".333" stop-opacity="0"/><stop offset=".667" stop-opacity="0"/><stop offset="1" stop-opacity=".07"/></linearGradient></defs>
+<rect x="6" y="7" width="448" height="365" rx="22" fill="#000" opacity=".22"/>
+<rect x="4" y="3" width="452" height="366" rx="22" fill="#080a0b"/>
+<rect x="4" y="2" width="452" height="364" rx="22" fill="url(#metal)"/>
+<rect x="5.6" y="3.8" width="448.8" height="361" rx="21" fill="url(#shell)"/>
+<rect x="15" y="14" width="410" height="338" rx="9" fill="#050506" stroke="#505455"/>
+<rect class="screen" x="17" y="16" width="406" height="334" rx="7"/>
+<rect x="17" y="16" width="406" height="334" rx="7" fill="url(#glow)"/>
+<rect x="431" y="133" width="15" height="51" rx="7" fill="#0a0a0b" stroke="#44484b" stroke-width=".7"/>
+<rect x="432" y="134" width="12" height="48" rx="6" fill="url(#key)"/>
+<path d="M435 158l3 -3l3 3" fill="none" stroke="#aaa"/>
+<rect x="431" y="188" width="15" height="51" rx="7" fill="#0a0a0b" stroke="#44484b" stroke-width=".7"/>
+<rect x="432" y="189" width="12" height="48" rx="6" fill="url(#key)"/>
+<path d="M435 213l3 3l3 -3" fill="none" stroke="#aaa"/>
+<rect x="17" y="16" width="406" height="334" rx="7" fill="none" stroke="#000" stroke-opacity=".31" stroke-width="2.2"/>
+<path d="M23 17H417" stroke="#000" stroke-width="2" opacity=".19"/>
+<circle cx="438" cy="31" r="2.9" fill="#0e1114"/>
+<circle class="led" cx="438" cy="31" r="1.8"/>
+<circle cx="437.4" cy="30.5" r=".65" fill="#fff"/>
+<rect x="214" y="357" width="32" height="2.6" rx="1.3" fill="#101113"/>
+<g transform="translate(33 37)">
+<path class="line" stroke-width="1.65" stroke-linejoin="round" transform="translate(0 1)" d="M2 19V12H5V19ZM10 19V3H13V19ZM18 19V8H21V19Z"/>
+<text x="30" y="18" font-size="14" class="b" letter-spacing="1.1">MY YEAR</text>
+<text x="374" y="18" font-size="14" class="mono m" text-anchor="end">2026</text>
+<path class="line" stroke-width="1.35" d="M0 31H374"/>
+<text x="0" y="78" font-size="39" class="b" letter-spacing="-1.1">4</text>
+<text x="0" y="101" font-size="15" class="m">books read</text>
+<text x="112" y="78" font-size="39" class="b" letter-spacing="-1.1">59</text>
+<text x="112" y="101" font-size="15" class="m">days read</text>
+<text x="219" y="78" font-size="31" class="b" letter-spacing="-1.1">34h 57m</text>
+<text x="219" y="101" font-size="15" class="m">of reading</text>
+<path class="hair" d="M0 119H374"/>
+<text x="0" y="147" font-size="16" class="m">Current streak</text><text x="123.6" y="147" font-size="16" class="b">2 days</text><text x="374" y="147" font-size="16" class="b" text-anchor="end">Year&#39;s best · 11 days</text>
+<text x="0" y="175" font-size="16" class="m">Average per book</text><text x="374" y="175" font-size="16" class="b" text-anchor="end">15.3 days</text>
+<path class="hair" d="M0 192H374"/>
+<text x="0" y="217" font-size="15" class="b">Days per month</text>
+<text x="374" y="217" font-size="14" class="m" text-anchor="end">Most in October · 18</text>
+<text x="15.58" y="291" font-size="12" class="b m" text-anchor="middle">Jan</text>
+<text x="46.75" y="291" font-size="12" class="b m" text-anchor="middle">Feb</text>
+<text x="77.92" y="291" font-size="12" class="b m" text-anchor="middle">Mar</text>
+<text x="109.08" y="291" font-size="12" class="b m" text-anchor="middle">Apr</text>
+<text x="140.25" y="291" font-size="12" class="b m" text-anchor="middle">May</text>
+<text x="171.42" y="291" font-size="12" class="b m" text-anchor="middle">Jun</text>
+<text x="202.58" y="291" font-size="12" class="b m" text-anchor="middle">Jul</text>
+<text x="233.75" y="291" font-size="12" class="b m" text-anchor="middle">Aug</text>
+<rect class="ink" x="254.33" y="235" width="21.17" height="40" rx="1"/><text x="264.92" y="291" font-size="12" class="b m" text-anchor="middle">Sep</text>
+<rect class="ink" x="285.5" y="230" width="21.17" height="45" rx="1"/><text x="296.08" y="291" font-size="12" class="b m" text-anchor="middle">Oct</text>
+<rect class="ink" x="316.67" y="235" width="21.17" height="40" rx="1"/><text x="327.25" y="291" font-size="12" class="b m" text-anchor="middle">Nov</text>
+<rect class="ink" x="347.83" y="252.5" width="21.17" height="22.5" rx="1"/><text x="358.42" y="291" font-size="12" class="b m" text-anchor="middle">Dec</text>
+<path class="hair" d="M0 275H374"/>
+</g>
+</svg>

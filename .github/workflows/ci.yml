@@ -1,0 +1,65 @@
+name: Test Leído
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event.repository.private == false
+    name: ${{ matrix.os }} · Node ${{ matrix.node }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [24, 26]
+        include:
+          - os: macos-latest
+            node: 24
+          - os: windows-latest
+            node: 24
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:site
+      - run: npm run check:site
+      - run: node scripts/smoke.ts
+
+  compose:
+    if: github.event.repository.private == false
+    name: Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check local binding, empty setup and persistent volume
+        run: |
+          set -eu
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 90
+          test "$(docker compose port leido 8787)" = '127.0.0.1:8787'
+          test "$(curl -fsS http://127.0.0.1:8787/health)" = ok
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/dashboard)" = 404
+          docker compose exec -T leido sh -ec 'test "$(id -u)" != 0 && test -f /data/leido.db && touch /data/test-marker'
+          docker compose down
+          docker compose up --wait --wait-timeout 90
+          docker compose exec -T leido test -f /data/test-marker
+      - name: Clean up CI test data
+        if: always()
+        run: docker compose down --volumes

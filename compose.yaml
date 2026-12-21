@@ -1,0 +1,19 @@
+services:
+  leido:
+    build: .
+    restart: unless-stopped
+    ports:
+      # For public sharing, point an HTTPS proxy or tunnel on this host here.
+      - "127.0.0.1:${LEIDO_PORT:-8787}:${LEIDO_PORT:-8787}"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LEIDO_PUBLIC: "${LEIDO_PUBLIC:-0}"
+      LEIDO_PORT: "${LEIDO_PORT:-8787}"
+      LEIDO_COVER_LOOKUP: "${LEIDO_COVER_LOOKUP:-off}"
+    volumes:
+      - leido-data:/data
+
+volumes:
+  leido-data:

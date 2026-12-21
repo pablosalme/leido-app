@@ -1,0 +1,35 @@
+{
+  "name": "leido",
+  "version": "0.1.0-beta.1",
+  "description": "Self-hosted, fully automatic reading tracker for Kindle: API, embeddable widget, SVG cards and an MCP server.",
+  "author": "pablosalme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pablosalme/leido-app.git"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "leido": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "node src/cli.ts serve",
+    "login": "node src/cli.ts login",
+    "probe": "node src/cli.ts probe",
+    "poll": "node src/cli.ts poll",
+    "demo": "node src/cli.ts demo",
+    "test": "node --test",
+    "typecheck": "tsc --noEmit",
+    "build:site": "node scripts/build-site.ts",
+    "check:site": "node scripts/check-site.ts",
+    "package:local": "node scripts/pack.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.7.0"
+  }
+}

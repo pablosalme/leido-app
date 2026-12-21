@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>My reading · Leído</title>
+<style>
+  /* scripts/build-demo.ts reuses the marked reader sections on the static site. */
+  /* reader:styles */
+  /* Umbral: the page is the screen of an e-ink reader. A dark bezel with the
+     page-turn keys, a paper-grey screen, black type, and the reading drawn as
+     the reader would draw it: a graduated scale with a cursor, the time left,
+     the last seven days and a calendar of marks. */
+  :root {
+    color-scheme: light dark;
+    --room: #c4c6c2; --ink: #141615; --mut: #393d38; --rule: #8e948c; --face: #e3e5dc; --shade: #d5d9d1;
+    --track: #bfc3bb; --field: #eceee6; --led: #0e7770; --focus: #0e7770; --cover: none;
+    /* Calendar marks for days without reading and days to come: at least 3:1
+       against both ends of the screen gradient, and the ink at least 3:1
+       against them, so the marks drawn over them still read. */
+    --idle: #71756f;
+    --sans: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
+    --mono: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --room: #111314; --ink: #f1f0df; --mut: #cbccbf; --rule: #81847c; --face: #232726; --shade: #1c1e1e;
+      --track: #434744; --field: #1b1e1d; --led: #ebae60; --focus: #ebae60; --cover: brightness(.78) contrast(.96);
+      --idle: #797d77;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--room); }
+  body { margin: 0; min-height: 100vh; background: var(--room); color: var(--ink); font: 16px/1.5 var(--sans); padding: clamp(7px, 3vw, 42px); }
+  a { color: inherit; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+  h1, h2, h3, h4, p, ol, ul { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .mono { font-family: var(--mono); }
+
+  /* The reader: bezel, status light and the two page-turn keys. */
+  .device { position: relative; max-width: 1080px; margin: 0 auto; border: 2px solid #44484c; border-radius: 32px; background: linear-gradient(115deg, #35383b, #16181a 65%, #282a2d); padding: 19px 43px 24px 19px; box-shadow: 0 3px 1px #080809, 0 15px 26px -10px #0006, inset 0 1px #ffffff42; }
+  .device::before { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--led); box-shadow: 0 0 0 1px #111, inset 0 1px #fff8; right: 19px; top: 48px; }
+  .device::after { content: ""; position: absolute; top: 44%; right: 12px; width: 14px; height: 63px; border: 1px solid #0b0b0b; border-radius: 10px; background: linear-gradient(90deg, #545858, #171a1a); box-shadow: 0 1px #fff3, 0 73px 0 -1px #2c2f31, 0 73px #0b0b0b; }
+  .screen, .sheet { position: relative; background: linear-gradient(125deg, var(--shade), var(--face) 46%, var(--shade)); }
+  .screen { border-radius: 11px; overflow: hidden; padding: 0 4%; box-shadow: 0 0 0 2px #0e0e0e, inset 0 2px 6px #0003; }
+  .screen::before, .sheet::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .035; border-radius: inherit; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h128v128H0z' filter='url(%23g)'/%3E%3C/svg%3E"); }
+  .masthead { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 20px 0 15px; border-bottom: 2px solid var(--ink); }
+  h1 { font: 700 clamp(21px, 3.8vw, 40px)/1.1 var(--sans); letter-spacing: -.04em; }
+  .masthead p { font: 14px var(--mono); color: var(--mut); text-align: right; }
+
+  /* Four panels; each scales with its own width, like the reader's layout. */
+  .panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "current stats" "books activity"; column-gap: 8%; row-gap: 34px; padding: 32px 0; align-items: start; }
+  .current { grid-area: current; } .stats { grid-area: stats; } .books { grid-area: books; } .activity { grid-area: activity; }
+  .panel { container-type: inline-size; min-width: 0; --u: max(.8px, 100cqi / 374); --k: calc(100cqi / 374); }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--u)); padding-bottom: calc(6 * var(--u)); border-bottom: max(1.5px, calc(1.35 * var(--u))) solid var(--ink); }
+  .label { display: flex; align-items: center; gap: calc(8 * var(--u)); min-width: 0; font-size: calc(14 * var(--u)); font-weight: 700; line-height: 1.25; letter-spacing: .08em; text-transform: uppercase; }
+  .label svg { flex: none; width: calc(23 * var(--u)); height: calc(22 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; }
+  .aside { font-size: calc(14 * var(--u)); line-height: 1.25; color: var(--mut); text-align: right; }
+  .aside.mono { white-space: nowrap; }
+
+  /* Reading now. */
+  .now { display: grid; grid-template-columns: calc(96 * var(--u)) minmax(0, 1fr); column-gap: calc(20 * var(--u)); margin-top: calc(19 * var(--u)); align-items: stretch; }
+  .now.empty { display: block; }
+  .cover { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; align-self: start; background: var(--field); box-shadow: calc(1.6 * var(--u)) calc(2.5 * var(--u)) calc(4 * var(--u)) #0000004f; }
+  .cover img, .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--cover); }
+  .cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: .8px solid #00000045; background: linear-gradient(90deg, #0006, #ffffff40 2%, #0000001f 4.2%, #00000045 6.3%, #ffffff2e 8.2%, #fff0 14%, #0000 94%, #0000001a); }
+  .cover.nocover, .thumb.nocover { background: none; box-shadow: none; border: 1px dashed var(--mut); }
+  .nocover::after { content: ""; position: absolute; inset: 0; border: 0; background: linear-gradient(var(--mut), var(--mut)) center / 38% 1px no-repeat; }
+  .info { display: flex; flex-direction: column; justify-content: space-between; gap: calc(10 * var(--u)); min-width: 0; }
+  .title { font-size: calc(26 * var(--u)); font-weight: 700; line-height: 1.15; letter-spacing: -.03em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .author { font-size: calc(17 * var(--u)); color: var(--mut); margin-top: calc(3 * var(--u)); overflow-wrap: anywhere; }
+  .gauge { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; align-items: last baseline; column-gap: calc(12 * var(--u)); }
+  .percent { font-size: calc(49 * var(--k)); font-weight: 700; line-height: .95; letter-spacing: -.04em; white-space: nowrap; }
+  .percent small { font-size: .45em; letter-spacing: 0; color: var(--mut); font-weight: 700; margin-left: .15em; }
+  .remain { margin-left: auto; text-align: right; font-size: calc(14 * var(--u)); color: var(--mut); line-height: 1.3; }
+  .remain strong { display: block; color: var(--ink); font-size: calc(22 * var(--u)); letter-spacing: -.02em; white-space: nowrap; }
+  .scale { position: relative; height: max(6px, calc(8 * var(--u))); margin-top: calc(14 * var(--u)); border: 1px solid var(--ink); background: var(--track); }
+  .scale .fill { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+  .scale.estimated .fill { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 4px); border-right: 1px solid var(--ink); }
+  .scale .tick { position: absolute; top: 0; width: 1px; height: 50%; background: var(--ink); }
+  .scale .tick.on { background: var(--face); }
+  .scale.estimated .tick.on { background: var(--ink); }
+  .scale .cursor { position: absolute; bottom: calc(100% + 2px); width: calc(10 * var(--u)); height: calc(6 * var(--u)); transform: translateX(-50%); background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .nothing { font-size: calc(20 * var(--u)); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+  .hint { font-size: calc(15 * var(--u)); color: var(--mut); margin-top: calc(6 * var(--u)); max-width: 30em; }
+  .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 calc(12 * var(--u)); margin-top: calc(20 * var(--u)); padding-top: calc(9 * var(--u)); border-top: 1px solid var(--ink); font-size: calc(15 * var(--u)); color: var(--mut); font-weight: 500; }
+  .facts:empty { padding-top: 0; }
+  /* What a clock mismatch means, said once in each panel that shows one. */
+  .clocknote { margin-top: calc(10 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.4; color: var(--mut); }
+  .week { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: calc(8 * var(--u)) calc(12 * var(--u)); margin-top: calc(14 * var(--u)); }
+  .week h3 { font-size: calc(15 * var(--u)); line-height: 1.3; }
+  .week p { font-size: calc(14 * var(--u)); color: var(--mut); line-height: 1.35; }
+  .week p span { display: block; }
+  .bars7 { display: grid; grid-template-columns: repeat(7, calc(28.8 * var(--u))); }
+  .bars7 li { display: grid; grid-template-rows: calc(22 * var(--u)) auto; justify-items: center; }
+  .bars7 .b { align-self: end; width: calc(20 * var(--u)); background: var(--ink); border-radius: 1px; }
+  .bars7 .zero { height: 2px; background: var(--idle); }
+  .bars7 .unknown { width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; margin-bottom: 1px; }
+  .bars7 .d { font: 600 calc(13 * var(--u))/1.6 var(--mono); color: var(--mut); }
+
+  /* The year. */
+  .figures { display: grid; grid-template-columns: 30% 28.6% minmax(0, 1fr); margin-top: calc(16 * var(--u)); padding-bottom: calc(14 * var(--u)); border-bottom: 1px solid var(--rule); }
+  .figures .num { display: block; font-size: calc(39 * var(--k)); font-weight: 700; line-height: 1.12; letter-spacing: -.028em; white-space: nowrap; }
+  .figures li:last-child .num { font-size: calc(34 * var(--k)); line-height: 1.3; }
+  /* Longer totals, such as hundreds or thousands of hours, step down to fit. */
+  .figures li .num[data-size="medium"] { font-size: calc(30 * var(--k)); line-height: 1.45; }
+  .figures li .num[data-size="small"] { font-size: calc(26 * var(--k)); line-height: 1.7; }
+  .figures .what { display: block; font-size: calc(15 * var(--u)); line-height: 1.3; color: var(--mut); font-weight: 500; margin-top: calc(3 * var(--u)); }
+  .rows { padding: calc(8 * var(--u)) 0 calc(9 * var(--u)); border-bottom: 1px solid var(--rule); font-size: calc(16 * var(--u)); }
+  .rows p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 calc(12 * var(--u)); line-height: 1.75; }
+  .rows .k { color: var(--mut); font-weight: 500; }
+  .rows strong { font-weight: 700; }
+  .rows .streak strong { margin-left: calc(14 * var(--u)); }
+  .rows .since { font-size: .875em; }
+  .rows p > strong:last-child { margin-left: auto; text-align: right; }
+  .sub { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(12 * var(--u)); margin-top: calc(9 * var(--u)); }
+  .sub h3 { font-size: calc(15 * var(--u)); }
+  .sub p { font-size: calc(14 * var(--u)); color: var(--mut); }
+  .bars12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding: calc(13 * var(--u)) 0 0; background: linear-gradient(var(--rule), var(--rule)) 0 calc(58 * var(--u)) / 100% 1px no-repeat; }
+  .bars12 li { display: grid; grid-template-rows: calc(45 * var(--u)) auto; min-width: 0; }
+  .bars12 .b { align-self: end; margin: 0 calc(5 * var(--u)); background: var(--ink); border-radius: 1px 1px 0 0; }
+  .bars12 .m { font-size: calc(12 * var(--u)); font-weight: 600; color: var(--mut); text-align: center; line-height: 1.9; white-space: nowrap; }
+
+  /* The books of the year. */
+  .group { display: grid; grid-template-columns: minmax(max-content, calc(127 * var(--u))) 1fr; align-items: center; margin-top: calc(14 * var(--u)); font-size: calc(15 * var(--u)); }
+  .group::after { content: ""; border-top: 1px solid var(--rule); }
+  .list li { display: grid; grid-template-columns: calc(30 * var(--u)) minmax(0, 1fr) minmax(calc(65 * var(--u)), auto); column-gap: calc(13 * var(--u)); align-items: start; padding-top: calc(12 * var(--u)); }
+  .thumb { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; background: var(--field); }
+  .thumb:not(.nocover) { box-shadow: 0 0 0 .5px #0000004d; }
+  .list .name { display: block; font-size: calc(16 * var(--u)); font-weight: 700; letter-spacing: -.015em; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .list .by { display: block; font-size: calc(14 * var(--u)); color: var(--mut); line-height: 1.4; margin-top: calc(2 * var(--u)); overflow-wrap: anywhere; }
+  .list .state { text-align: right; font-family: var(--mono); font-size: calc(16 * var(--u)); line-height: 1.5; white-space: nowrap; }
+  .list .pct { font-weight: 700; }
+  .mini { display: block; height: calc(4 * var(--u)); min-height: 3px; margin-top: calc(4 * var(--u)); background: var(--track); position: relative; }
+  .mini i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+  .mini.estimated i { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 4px); }
+  .more { margin-top: calc(12 * var(--u)); }
+  .quiet { font-size: calc(15 * var(--u)); color: var(--mut); margin-top: calc(14 * var(--u)); }
+
+  /* The calendar: one mark per day, by shape as well as by ink. */
+  .months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(14 * var(--u)) calc(26 * var(--u)); margin-top: calc(13 * var(--u)); }
+  .months table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 calc(2 * var(--u)); }
+  .months caption { text-align: left; }
+  .cap { display: flex; justify-content: space-between; align-items: baseline; }
+  .cap .m { font-size: calc(16 * var(--u)); font-weight: 700; }
+  .cap .n { font: 500 calc(15 * var(--u)) var(--mono); color: var(--mut); }
+  .months th { padding: 0 0 calc(1 * var(--u)); font: 500 calc(11 * var(--u))/1.5 var(--mono); color: var(--mut); text-align: center; }
+  .months td { padding: 0 calc(2.65 * var(--u)); }
+  .mark { display: block; width: 100%; aspect-ratio: 1; border-radius: max(1px, calc(1 * var(--u))); }
+  /* Every past day is a grey square; reading adds ink to it: a frame, half,
+     all of it. A dot is a day read for an unknown time, a dash a day to come. */
+  .mark.none { background: var(--idle); }
+  .mark.low { background: var(--idle); box-shadow: inset 0 0 0 max(1.4px, calc(1.65 * var(--u))) var(--ink); }
+  .mark.mid { border-radius: 0; background: linear-gradient(to bottom right, var(--idle) 50%, var(--ink) 50%); }
+  .mark.high { background: var(--ink); }
+  .mark.unknown { background: radial-gradient(circle closest-side, var(--ink) 62%, transparent 70%); }
+  .mark.future { background: linear-gradient(var(--idle), var(--idle)) center / 64% max(1.5px, calc(1.5 * var(--u))) no-repeat; }
+  .legend { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)) calc(13 * var(--u)); margin-top: calc(18 * var(--u)); font-size: calc(13 * var(--u)); color: var(--mut); }
+  .legend li { display: flex; align-items: center; gap: calc(5 * var(--u)); }
+  .legend .mark { width: calc(11 * var(--u)); flex: none; }
+
+  /* Loading, errors and the first run. */
+  .notice { padding: clamp(28px, 6vw, 64px) 0; max-width: 38em; }
+  .notice h2 { font-size: clamp(20px, 2.6vw, 28px); line-height: 1.2; letter-spacing: -.02em; }
+  .notice p { color: var(--mut); margin-top: 10px; font-size: clamp(15px, 1.6vw, 17px); }
+  .notice button { margin-top: 18px; }
+  #sync-status { padding: 14px 0 20px; max-width: none; }
+  #sync-text { color: var(--ink); margin: 0; line-height: 1.5; }
+  #sync-retry label { display: block; font-size: 15px; margin: 14px 0 6px; }
+  #sync-retry input { width: min(100%, 16em); border: 1.5px solid var(--ink); border-radius: 6px; padding: 11px; color: var(--ink); background: var(--field); font: 16px var(--mono); }
+  #sync-retry button { margin: 6px 0; }
+  .mismatch { font-size: .85em; color: var(--mut); white-space: nowrap; }
+  /* In a book row the flag goes under the date, so the title keeps its room. */
+  .list .state .mismatch { display: block; max-width: calc(96 * var(--u)); margin-left: auto; font-size: .75em; line-height: 1.3; white-space: normal; }
+
+  .statusbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 18px; padding: 10px 0 14px; border-top: 1px solid var(--ink); font: 13px/1.6 var(--mono); color: var(--mut); }
+  .statusbar nav ul { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .statusbar a { color: var(--ink); }
+
+  /* Buttons look like the reader's own: an outlined key that inverts when used. */
+  button { font: 700 12px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; min-height: 40px; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 7px; background: transparent; color: var(--ink); cursor: pointer; }
+  button:hover, button:active { background: var(--ink); color: var(--face); }
+
+  /* Sharing: the same screen without the case. */
+  .sheet { max-width: 1080px; margin: clamp(20px, 4vw, 42px) auto 0; border-radius: 14px; padding: 0 clamp(14px, 4%, 44px) 36px; box-shadow: 0 0 0 1px #0000002e, 0 10px 24px -14px #0005; --u: 1.05px; }
+  .sheet .masthead h2 { font: 700 clamp(21px, 3vw, 32px)/1.1 var(--sans); letter-spacing: -.035em; }
+  .lede { margin-top: 16px; max-width: 44em; color: var(--mut); font-size: 17px; }
+  .share { margin-top: 36px; scroll-margin-top: 20px; }
+  .note { margin-top: 12px; max-width: 46em; color: var(--mut); font-size: 15px; }
+  code { font-family: var(--mono); font-size: .86em; }
+  .note code { padding: .05em .3em; border: 1px solid var(--rule); border-radius: 3px; white-space: nowrap; }
+  .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 8px 44px; margin-top: 8px; }
+  .option { min-width: 0; padding-top: 20px; }
+  .option h4 { font-size: 15px; line-height: 1.3; margin-bottom: 12px; }
+  .preview { overflow-x: auto; margin-bottom: 14px; }
+  .preview img { display: block; max-width: 100%; height: auto; }
+  .snippet { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; }
+  .option .snippet { margin-top: 0; }
+  pre { flex: 1; min-width: 0; overflow-x: auto; margin: 0; padding: 10px 13px; border: 1px solid var(--ink); border-radius: 6px; background: var(--field); font: 12.5px/1.55 var(--mono); }
+  pre code { font-size: inherit; }
+  .snippet button { flex: none; }
+
+  @media (max-width: 720px) {
+    .panels { grid-template-columns: minmax(0, 1fr); grid-template-areas: "current" "stats" "activity" "books"; row-gap: 26px; padding: 20px 0 24px; }
+    .masthead p { font-size: 12px; }
+    .snippet { flex-direction: column; align-items: stretch; }
+    .snippet button { align-self: flex-end; }
+  }
+  @media (max-width: 500px) {
+    body { padding: 7px; }
+    .device { padding: 11px 22px 14px 10px; border-radius: 20px; }
+    .device::before { right: 9px; top: 30px; }
+    .device::after { right: 5px; width: 9px; height: 44px; box-shadow: 0 53px 0 -1px #2c2f31, 0 53px #0b0b0b; }
+    .screen { padding: 0 3%; }
+    .statusbar { font-size: 12px; }
+  }
+  @media (forced-colors: active) {
+    .mark, .scale, .scale *, .mini, .mini i, .bars7 .b, .bars12 .b, .cover, .thumb { forced-color-adjust: none; }
+  }
+  /* /reader */
+</style>
+</head>
+<body>
+<main id="top">
+<div class="device">
+<div class="screen">
+  <header class="masthead">
+    <h1 data-i18n="heading">My reading</h1>
+    <p><time id="today"></time></p>
+  </header>
+
+  <noscript><p class="notice">This page needs JavaScript to draw your reading. The same data is at <a href="/api/dashboard">/api/dashboard</a>.</p></noscript>
+
+  <aside class="notice" id="sync-status" hidden>
+    <p role="status" id="sync-text"></p>
+    <form id="sync-retry" hidden>
+      <label for="retry-code" data-i18n="retryCode">Retry code from the Leído window</label>
+      <input id="retry-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" required>
+      <button class="retry" type="submit" data-i18n="resume">Resume sync</button>
+    </form>
+  </aside>
+
+  <!-- reader:panels -->
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden>
+    <h2 id="notice-title" data-i18n="loading">Loading your reading…</h2>
+    <p id="notice-text" hidden></p>
+    <button type="button" id="retry" class="retry" hidden data-i18n="retry">Try again</button>
+  </div>
+
+  <div id="panels" class="panels" hidden>
+    <section class="panel current" aria-labelledby="current-title">
+      <div class="head">
+        <h2 class="label" id="current-title"><svg viewBox="0 0 23 22" aria-hidden="true"><path d="M1 4Q6 2 11 6Q16 2 21 4V18Q16 16 11 20Q6 16 1 18ZM11 6V20"/></svg><span data-i18n="reading">Reading</span></h2>
+        <p class="aside" id="last-read"></p>
+      </div>
+      <div id="now" class="now"></div>
+      <p id="facts" class="facts"></p>
+      <p id="current-clocknote" class="clocknote" hidden></p>
+      <div class="week">
+        <div><h3 data-i18n="last7">Last 7 days</h3><p id="week-total"></p></div>
+        <ol id="week-bars" class="bars7"></ol>
+      </div>
+    </section>
+
+    <section class="panel stats" aria-labelledby="stats-title">
+      <div class="head">
+        <h2 class="label" id="stats-title"><svg viewBox="0 0 23 22" aria-hidden="true"><path d="M2 20V13H5V20ZM10 20V4H13V20ZM18 20V9H21V20Z"/></svg><span data-i18n="year">My year</span></h2>
+        <p class="aside mono" id="stats-year"></p>
+      </div>
+      <ul class="figures" id="figures">
+        <li><span class="num" id="fig-books"></span> <span class="what" id="fig-books-what">books finished</span></li>
+        <li><span class="num" id="fig-days"></span> <span class="what" id="fig-days-what">days read</span></li>
+        <li><span class="num" id="fig-time"></span> <span class="what" data-i18n="ofReading">of reading</span></li>
+      </ul>
+      <div class="rows" id="rows">
+        <p><span class="streak"><span class="k" data-i18n="streak">Current streak</span><strong id="streak"></strong> <span class="k since" id="streak-since"></span></span><strong><span data-i18n="record">Record</span> · <span id="record"></span></strong></p>
+        <p><span class="k" data-i18n="perBook">Average per book</span><strong id="per-book"></strong></p>
+      </div>
+      <div class="sub"><h3 data-i18n="perMonth">Days per month</h3><p id="month-max"></p></div>
+      <ol id="month-bars" class="bars12"></ol>
+    </section>
+
+    <section class="panel books" aria-labelledby="books-title">
+      <div class="head">
+        <h2 class="label" id="books-title"><svg viewBox="0 0 23 22" aria-hidden="true"><path d="M1 4H5V20H1ZM8 4H12V20H8ZM15 5L18 4L22 19L19 20Z"/></svg><span data-i18n="books">Books</span></h2>
+        <p class="aside mono" id="books-year"></p>
+      </div>
+      <div id="book-groups"></div>
+      <p id="books-clocknote" class="clocknote" hidden></p>
+    </section>
+
+    <section class="panel activity" aria-labelledby="activity-title">
+      <div class="head">
+        <h2 class="label" id="activity-title"><svg viewBox="0 0 23 22" aria-hidden="true"><path d="M1 6H21V21H1ZM1 11H21M6 3V8M16 3V8"/></svg><span data-i18n="activity">Activity</span></h2>
+        <p class="aside mono" id="activity-days"></p>
+      </div>
+      <div id="months" class="months"></div>
+      <ul class="legend" id="legend" aria-label="Legend" data-i18n-label="legend">
+        <li><span class="mark none"></span><span>0</span></li>
+        <li><span class="mark low"></span><span>1–19</span></li>
+        <li><span class="mark mid"></span><span>20–39</span></li>
+        <li><span class="mark high"></span><span>40+ min</span></li>
+        <li><span class="mark unknown"></span><span data-i18n="unknown">time unknown</span></li>
+        <li><span class="mark future"></span><span data-i18n="future">future</span></li>
+      </ul>
+    </section>
+  </div>
+  <!-- /reader -->
+
+  <footer class="statusbar">
+    <p id="synced"></p>
+    <nav aria-label="Share" data-i18n-label="share">
+      <ul>
+        <li><a href="#cards" data-i18n="cards">Cards</a></li>
+        <li><a href="#widget" data-i18n="widget">Website widget</a></li>
+        <li><a href="#agents" data-i18n="agents">AI agents</a></li>
+        <li><a href="#json">JSON</a></li>
+        <li><a id="other-lang" href="?lang=es" hreflang="es" lang="es">Español</a></li>
+      </ul>
+    </nav>
+  </footer>
+</div>
+</div>
+
+<div class="sheet" aria-labelledby="share-title" role="region">
+  <header class="masthead">
+    <h2 id="share-title" data-i18n="shareTitle">Put it anywhere</h2>
+    <p>SVG · JS · MCP · JSON</p>
+  </header>
+  <p class="lede" data-i18n="shareLede">Save an SVG to share it once. Live embeds require your own public Leído address. Anyone who can reach it can see your reading.</p>
+
+  <section class="share" id="cards" aria-labelledby="cards-title">
+    <div class="head"><h3 class="label" id="cards-title"><svg viewBox="0 0 23 22" aria-hidden="true"><path d="M1 4H21V19H1ZM4 15L9 10L13 14L15 12L18 15"/></svg><span data-i18n="cards">Cards</span></h3></div>
+    <p class="note"><span data-i18n="cardsNote">Images for a GitHub README or anywhere that takes an image. Add</span> <code>theme=light|dark</code>, <code>lang=es</code>, <code>accent=2563eb</code> <span data-i18n="or">or</span> <code>frame=0</code> <span data-i18n="cardsNoteEnd">to any of them.</span></p>
+    <div id="card-list" class="options"></div>
+  </section>
+
+  <section class="share" id="widget" aria-labelledby="widget-title">
+    <div class="head"><h3 class="label" id="widget-title"><svg viewBox="0 0 23 22" aria-hidden="true"><path d="M7 6L2 11.5L7 17M16 6L21 11.5L16 17"/></svg><span data-i18n="widget">Website widget</span></h3></div>
+    <p class="note" data-i18n="widgetNote">One script, then a tag wherever you want it. It follows your visitors' light or dark mode.</p>
+    <div id="widget-list"></div>
+  </section>
+
+  <section class="share" id="agents" aria-labelledby="agents-title">
+    <div class="head"><h3 class="label" id="agents-title"><svg viewBox="0 0 23 22" aria-hidden="true"><path d="M2 4H21V16H9L4 20V16H2Z"/></svg><span data-i18n="agents">AI agents</span></h3></div>
+    <p class="note" data-i18n="agentsNote">Give this to any assistant that speaks MCP.</p>
+    <div class="snippet"><pre><code id="mcp"></code></pre><button type="button" data-copy="mcp" data-i18n="copy">Copy</button></div>
+  </section>
+
+  <section class="share" id="json" aria-labelledby="json-title">
+    <div class="head"><h3 class="label" id="json-title"><svg viewBox="0 0 23 22" aria-hidden="true"><path d="M8 3Q5 3 5 6V9Q5 11.5 3 11.5Q5 11.5 5 14V17Q5 20 8 20M15 3Q18 3 18 6V9Q18 11.5 20 11.5Q18 11.5 18 14V17Q18 20 15 20"/></svg><span>JSON</span></h3></div>
+    <p class="note" data-i18n="jsonNote">Read only, no key needed, and callable from any website.</p>
+    <div class="snippet"><pre><code id="api"></code></pre></div>
+  </section>
+</div>
+</main>
+
+<script src="/widget.js" crossorigin="anonymous"></script>
+<script id="leido-model">
+  // Everything the home page decides, without the DOM: what it shows from the
+  // one answer it asks the tracker for, and how loading goes. The page only
+  // draws what this returns, and the tests run it against a real server.
+  const LeidoModel = (() => {
+    // Everything on the dashboard comes from this one answer: one moment of
+    // the tracker, with its own date, year and time zone.
+    const DASHBOARD = '/api/dashboard';
+    /* reader:model */
+    const addDays = (key, amount) => new Date(Date.parse(`${key}T12:00:00Z`) + amount * 86_400_000).toISOString().slice(0, 10);
+    const isRead = (day) => Boolean(day.read || day.minutes > 0 || day.sessions > 0);
+
+    // The day an instant falls on in the tracker's time zone.
+    const dayIn = (instant, timeZone) => {
+      const format = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+      const parts = Object.fromEntries(format.formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
+      return `${parts.year}-${parts.month}-${parts.day}`;
+    };
+
+    // A day's mark: ink by measured minutes, a dot when it was read for an
+    // unknown time, nothing yet for the days still to come.
+    const dayKind = (day, today) => {
+      if (day.date > today) return 'future';
+      if (day.minutes > 0) return day.minutes < 20 ? 'low' : day.minutes < 40 ? 'mid' : 'high';
+      return isRead(day) ? 'unknown' : 'none';
+    };
+    // The last seven days, today included; `days` may span two years.
+    const lastWeek = (days, today) => {
+      const byDate = new Map(days.map((day) => [day.date, day]));
+      return Array.from({ length: 7 }, (_, index) => addDays(today, index - 6)).map((date) => {
+        const day = byDate.get(date) || { date, minutes: 0, sessions: 0, read: false };
+        return { date, minutes: day.minutes, unknown: day.minutes === 0 && isRead(day) };
+      });
+    };
+    // Reading days in each month, up to today. A day dated later (a clock a
+    // little ahead) is drawn as a day to come and left out, as in the stats.
+    const perMonth = (days, today) => {
+      const counts = Array.from({ length: 12 }, () => 0);
+      for (const day of days) if (day.date <= today && isRead(day)) counts[Number(day.date.slice(5, 7)) - 1] += 1;
+      return counts;
+    };
+    const readingOfYear = (books) => books.filter((book) => book.status === 'reading');
+    // Books in progress: those being read that were touched this year, and
+    // always the current book, so the two never show different figures for
+    // the same book. In early January the current book can be from December.
+    const inProgressOf = (current, books) => {
+      const others = readingOfYear(books).filter((book) => !current || book.asin !== current.asin);
+      return current ? [current, ...others] : others;
+    };
+    // The year's finished books are exactly the ones its stats count, so
+    // "Finished · n" and "books finished" always agree. A book that was
+    // already finished when Leído first saw it has no finish date and belongs
+    // to no year: it is left out here, as in the stats and the cards, and it
+    // stays on the whole-collection shelf.
+    const finishedOfYear = (stats, books) => {
+      const known = new Map(books.map((book) => [book.asin, book]));
+      return stats.finished.map((entry) => ({
+        cover: null, percent: 100, percentEstimated: false, ...known.get(entry.asin), ...entry, status: 'finished',
+      }));
+    };
+    // The streak and the year's best, as the stats give them. A streak longer
+    // than the year's reading days began last year: it covers every day of
+    // the year so far, so it began on 1 January plus the days read, minus the
+    // streak, and `since` says so.
+    const streakOf = (stats) => {
+      const current = stats.currentStreak;
+      const since = current > stats.daysRead ? addDays(`${stats.year}-01-01`, stats.daysRead - current) : null;
+      return { current, best: stats.longestStreak, since };
+    };
+
+    // What the dashboard shows, all from one answer.
+    const view = (dashboard) => {
+      const { stats, today, timeZone, year } = dashboard;
+      // A book date later than the tracker's today: some clock is off. The
+      // counts stay as the tracker gives them; the page says the date is out of step.
+      const ahead = (instant) => Boolean(instant && dayIn(instant, timeZone) > today);
+      const dated = (book) => book && {
+        ...book,
+        ahead: { lastRead: ahead(book.lastReadAt), started: ahead(book.startedAt), finished: ahead(book.finishedAt) },
+      };
+      const current = dated(dashboard.current) || null;
+      const firstRun = !dashboard.updatedAt && !dashboard.current && !dashboard.recent.length && !stats.daysRead;
+      const week = lastWeek(dashboard.lastWeek, today);
+      return {
+        notice: firstRun ? 'first' : null,
+        year,
+        today,
+        timeZone,
+        updatedAt: dashboard.updatedAt || null,
+        sync: dashboard.sync || null,
+        sample: dashboard.sample === true,
+        firstRun,
+        current,
+        inProgress: inProgressOf(current, dashboard.books).map(dated),
+        finished: finishedOfYear(stats, dashboard.books).map(dated),
+        week,
+        weekMinutes: week.reduce((sum, day) => sum + day.minutes, 0),
+        weekUnknown: week.filter((day) => day.unknown).length,
+        booksFinished: stats.booksFinished,
+        daysRead: stats.daysRead,
+        minutesRead: stats.minutesRead,
+        averageDaysToFinish: stats.averageDaysToFinish,
+        streak: streakOf(stats),
+        months: perMonth(dashboard.calendar.days, today),
+        marks: dashboard.calendar.days.map((day) => ({ date: day.date, kind: dayKind(day, today), minutes: day.minutes })),
+        activityDays: stats.daysRead,
+      };
+    };
+
+    // Loading: one request each time, then 'loaded' with what to draw, or
+    // 'failed'. A load that ends after a newer one began shows nothing, so a
+    // late answer never replaces a newer one, nor a late failure a newer view.
+    const loader = (getJson, show) => {
+      let latest = 0;
+      return async () => {
+        const id = ++latest;
+        show({ state: 'loading' });
+        let shown;
+        try {
+          shown = { state: 'loaded', view: view(await getJson(DASHBOARD)) };
+        } catch {
+          shown = { state: 'failed' };
+        }
+        if (id === latest) show(shown);
+      };
+    };
+
+    // Big figures step down in size as they get longer.
+    const figureSize = (text) => (text.length > 8 ? 'small' : text.length > 7 ? 'medium' : '');
+    /* /reader */
+
+    // The gallery's cards and JSON routes. Four name the tracker's year once
+    // it is known; until then they name none, and the tracker uses its own.
+    const galleryLinks = (year) => {
+      const ofYear = (path) => (year ? `${path}${path.includes('?') ? '&' : '?'}year=${year}` : path);
+      return {
+        cards: [
+          '/card/current.svg',
+          '/card/current.svg?style=poster',
+          '/card/badge.svg',
+          '/card/books.svg',
+          '/card/books.svg?layout=list&limit=5',
+          ofYear('/card/books.svg?status=finished'),
+          '/card/books.svg?status=all&limit=48&columns=8',
+          '/card/stats.svg',
+          '/card/heatmap.svg',
+          '/card/time.svg',
+          '/card/stats.svg?accent=2563eb&frame=0',
+        ],
+        api: ['/api/current', '/api/books', '/api/books/<asin>', ofYear('/api/stats'), ofYear('/api/time'), ofYear('/api/calendar'), '/api/summary', '/api/dashboard'],
+      };
+    };
+
+    return {
+      DASHBOARD, addDays, isRead, dayIn, dayKind, lastWeek, perMonth, readingOfYear, inProgressOf, finishedOfYear, streakOf,
+      view, loader, galleryLinks, figureSize,
+    };
+  })();
+</script>
+<script id="leido-text">
+  // Every word the page shows, in English and Spanish. No DOM here either, so
+  // the tests can read what the page says.
+  const LeidoText = {
+    en: {
+      locale: 'en-US', title: 'My reading · Leído', heading: 'My reading', loading: 'Loading your reading…', retry: 'Try again',
+      errorTitle: 'Your reading could not be loaded', errorText: 'Leído did not answer. If it is restarting, try again in a moment.',
+      preview: 'Demo · Sample reading history. No Amazon account is connected.',
+      retryCode: 'Retry code from the Leído window', resume: 'Resume sync', resuming: 'Checking progress…',
+      check: 'Sync paused. Complete the verification on Amazon, then enter the local retry code printed in the Leído window. Never enter an Amazon verification code here.',
+      waitUntil: (time) => 'Amazon has asked Leído to wait until ' + time + '.',
+      retryFailed: 'Sync did not resume. Check the local retry code or restart Leído for a new code.',
+      firstTitle: 'No reading yet',
+      firstText: 'Leído has not read an Amazon library yet. If you have just connected your account, this page fills in within a few minutes. To connect one, open the setup address printed in the terminal where Leído started.',
+      synced: 'Synced', neverSynced: 'Not synced with Amazon yet', share: 'Share', agents: 'AI agents',
+      shareTitle: 'Put it anywhere', shareLede: 'Everything on this page is live data, and every piece can be copied to your website or README.',
+      cardsNote: 'Images for a GitHub README or anywhere that takes an image. Add', or: 'or', cardsNoteEnd: 'to any of them.',
+      widgetNote: "One script, then a tag wherever you want it. It follows your visitors' light or dark mode.",
+      agentsNote: 'Give this to any assistant that speaks MCP.', jsonNote: 'Read only, no key needed, and callable from any website.',
+      copy: 'Copy', copied: 'Copied', copyFailed: 'Select and copy',
+      /* reader:en */
+      reading: 'Reading', year: 'My year', books: 'Books', activity: 'Activity', lastRead: 'Last read',
+      leftAbout: 'Time left, about', readSoFar: 'Read so far', started: 'Started', pace: 'Pace', perHour: '%/h', estimated: 'estimated',
+      about: 'about', percentRead: 'read',
+      nothingNow: 'No unfinished book read in the last 60 days.', nothingHint: 'This shows the unfinished book you read most recently. A book appears here once Leído sees it move forward after a sync.',
+      mismatch: 'clock mismatch', mismatchNote: "Clock mismatch: a date later than today on Leído's clock. The Kindle's clock or the server's may be off.",
+      last7: 'Last 7 days', ofReadingShort: 'read', unknownDays: (n) => `${n} ${n === 1 ? 'day' : 'days'} without time`,
+      booksFinished: (n) => (n === 1 ? 'book finished' : 'books finished'), daysRead: (n) => (n === 1 ? 'day read' : 'days read'),
+      ofReading: 'of reading', streak: 'Current streak', record: 'Best this year', since: (day) => `since ${day}`,
+      perBook: 'Average per book', perMonth: 'Days per month', mostIn: (month, n) => `Most in ${month} · ${n}`,
+      days: (n, shown = n) => `${shown} ${n === 1 ? 'day' : 'days'}`, readingDays: (n) => `${n} reading ${n === 1 ? 'day' : 'days'}`,
+      inProgress: 'In progress', finished: 'Finished', finishedOn: 'finished on', noCover: 'no cover',
+      showAll: (n) => `Show all ${n}`, showFewer: 'Show fewer', nothingYear: (y) => `No books in progress or finished in ${y}.`,
+      daysYear: (n, y) => `${n} ${n === 1 ? 'day' : 'days'} · ${y}`, legend: 'Legend', unknown: 'time unknown', future: 'future',
+      noReading: 'no reading', readUnknown: 'read, time unknown', cards: 'Cards', widget: 'Website widget', otherLang: 'Español',
+      months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      initials: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+      cardNames: ['Reading now', 'Reading now, as a poster', 'Reading now, in one line', 'Bookshelf', 'Bookshelf, as a list', (y) => (y ? `Finished in ${y}` : 'Finished books'), 'Whole collection', 'The year in numbers', 'Days read', 'Reading time', 'Your own color, no frame'],
+      widgetNames: ['Reading now', 'The year in numbers', 'Covers', 'Books as a list', 'Days read'],
+      /* /reader */
+    },
+    es: {
+      locale: 'es-ES', title: 'Mis lecturas · Leído', heading: 'Mis lecturas', loading: 'Cargando tus lecturas…', retry: 'Reintentar',
+      errorTitle: 'No se han podido cargar tus lecturas', errorText: 'Leído no ha respondido. Si se está reiniciando, vuelve a probar en un momento.',
+      preview: 'Demo · Historial de ejemplo. No hay ninguna cuenta de Amazon conectada.',
+      retryCode: 'Código de reintento de la ventana de Leído', resume: 'Reanudar sincronización', resuming: 'Consultando el progreso…',
+      check: 'Sincronización en pausa. Completa la verificación en Amazon. Después introduce el código de reintento que aparece en la ventana de Leído. Nunca introduzcas aquí un código de verificación de Amazon.',
+      waitUntil: (time) => 'Amazon ha pedido a Leído que espere hasta ' + time + '.',
+      retryFailed: 'No se ha podido reanudar la sincronización. Revisa el código local o reinicia Leído para obtener uno nuevo.',
+      firstTitle: 'Todavía no hay lecturas',
+      firstText: 'Leído aún no ha leído ninguna biblioteca de Amazon. Si acabas de conectar tu cuenta, esta página se llenará en unos minutos. Para conectar una, abre la dirección de configuración que aparece en la terminal donde arrancaste Leído.',
+      synced: 'Sincronizado', neverSynced: 'Aún sin sincronizar con Amazon', share: 'Compartir', agents: 'Agentes de IA',
+      shareTitle: 'Llévalo a cualquier parte', shareLede: 'Guarda un SVG para compartirlo una vez. Para mostrarlo en directo necesitas publicar tu instalación de Leído. Cualquier persona con acceso podrá ver tus lecturas.',
+      cardsNote: 'Imágenes para un README de GitHub o cualquier sitio que admita una imagen. Añade', or: 'o', cardsNoteEnd: 'a cualquiera de ellas.',
+      widgetNote: 'Un script y luego una etiqueta donde quieras. Sigue el modo claro u oscuro de quien visite tu web.',
+      agentsNote: 'Dáselo a cualquier asistente que hable MCP.', jsonNote: 'Solo lectura, sin clave y se puede llamar desde cualquier web.',
+      copy: 'Copiar', copied: 'Copiado', copyFailed: 'Selecciona y copia',
+      /* reader:es */
+      reading: 'Leyendo', year: 'Mi año', books: 'Lecturas', activity: 'Actividad', lastRead: 'Última lectura',
+      leftAbout: 'Tiempo restante aprox.', readSoFar: 'Leído hasta ahora', started: 'Inicio', pace: 'Ritmo', perHour: ' %/h', estimated: 'estimado',
+      about: 'aproximadamente', percentRead: 'leído',
+      nothingNow: 'No has leído ningún libro pendiente en los últimos 60 días.', nothingHint: 'Aquí aparece el libro pendiente que hayas leído más recientemente. Un libro aparece cuando Leído ve que avanzas en él tras una sincronización.',
+      mismatch: 'desfase de reloj', mismatchNote: 'Desfase de reloj: una fecha posterior a hoy según el reloj de Leído. Puede que el reloj del Kindle o el del servidor no estén en hora.',
+      last7: 'Últimos 7 días', ofReadingShort: 'de lectura', unknownDays: (n) => `${n} ${n === 1 ? 'día' : 'días'} sin medir`,
+      booksFinished: (n) => (n === 1 ? 'libro leído' : 'libros leídos'), daysRead: (n) => (n === 1 ? 'día leído' : 'días leídos'),
+      ofReading: 'de lectura', streak: 'Racha actual', record: 'Mejor del año', since: (day) => `desde el ${day}`,
+      perBook: 'Media por libro', perMonth: 'Días por mes', mostIn: (month, n) => `Máximo en ${month} · ${n}`,
+      days: (n, shown = n) => `${shown} ${n === 1 ? 'día' : 'días'}`, readingDays: (n) => `${n} ${n === 1 ? 'día' : 'días'} de lectura`,
+      inProgress: 'En curso', finished: 'Terminados', finishedOn: 'terminado el', noCover: 'sin portada',
+      showAll: (n) => `Ver los ${n}`, showFewer: 'Ver menos', nothingYear: (y) => `Sin libros en curso ni terminados en ${y}.`,
+      daysYear: (n, y) => `${n} ${n === 1 ? 'día' : 'días'} · ${y}`, legend: 'Leyenda', unknown: 'sin medir', future: 'futuro',
+      noReading: 'sin lectura', readUnknown: 'leído, sin medir', cards: 'Tarjetas', widget: 'Widget web', otherLang: 'English',
+      months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+      monthsShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+      weekdays: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+      initials: ['D', 'L', 'M', 'X', 'J', 'V', 'S'],
+      cardNames: ['Leyendo ahora', 'Leyendo ahora, como póster', 'Leyendo ahora, en una línea', 'Estantería', 'Estantería, como lista', (y) => (y ? `Terminados en ${y}` : 'Libros terminados'), 'Toda la colección', 'El año en cifras', 'Días leídos', 'Tiempo de lectura', 'Tu propio color, sin marco'],
+      widgetNames: ['Leyendo ahora', 'El año en cifras', 'Portadas', 'Libros en lista', 'Días leídos'],
+      /* /reader */
+    },
+  };
+</script>
+<script>
+(() => {
+  'use strict';
+
+  /* reader:draw */
+  const TEXT = LeidoText;
+
+  // English unless the address or the browser asks for Spanish.
+  const asked = new URLSearchParams(location.search).get('lang');
+  const preferred = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+  const lang = asked === 'es' || asked === 'en' ? asked : preferred.toLowerCase().startsWith('es') ? 'es' : 'en';
+  const t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  for (const node of document.querySelectorAll('[data-i18n]')) if (typeof t[node.dataset.i18n] === 'string') node.textContent = t[node.dataset.i18n];
+  for (const node of document.querySelectorAll('[data-i18n-label]')) node.setAttribute('aria-label', t[node.dataset.i18nLabel]);
+  const other = document.getElementById('other-lang');
+  other.textContent = t.otherLang;
+  other.lang = other.hreflang = lang === 'es' ? 'en' : 'es';
+  other.href = `?lang=${other.lang}`;
+
+  const $ = (id) => document.getElementById(id);
+  // Every piece of book data goes in as text, never as markup.
+  const el = (tag, props = {}, children = []) => {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props)) {
+      if (value === undefined || value === null || value === false) continue;
+      if (key === 'text') node.textContent = value;
+      else if (key === 'class') node.className = value;
+      else if (key === 'style') Object.assign(node.style, value);
+      else node.setAttribute(key, value === true ? '' : value);
+    }
+    node.append(...children.filter((child) => child !== null && child !== undefined && child !== false));
+    return node;
+  };
+  const sr = (text) => el('span', { class: 'sr', text });
+
+  /* ---------- Formatting, in the tracker's time zone ---------- */
+  const numbers = new Intl.NumberFormat(t.locale, { maximumFractionDigits: 1 });
+  let zone;
+  let keyFormat;
+  let clockFormat;
+  const useZone = (timeZone) => {
+    try {
+      keyFormat = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+      zone = timeZone;
+    } catch {
+      keyFormat = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      zone = undefined;
+    }
+    clockFormat = new Intl.DateTimeFormat(t.locale, { timeZone: zone, hour: 'numeric', minute: '2-digit' });
+  };
+  useZone(undefined);
+  const keyOf = (instant) => {
+    const parts = Object.fromEntries(keyFormat.formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  };
+  const weekdayOf = (key) => new Date(`${key}T12:00:00Z`).getUTCDay();
+  const partsOf = (key) => ({ year: Number(key.slice(0, 4)), month: Number(key.slice(5, 7)) - 1, day: Number(key.slice(8, 10)) });
+  const shortDay = (key) => {
+    const { month, day } = partsOf(key);
+    return lang === 'es' ? `${day} ${t.monthsShort[month].toLowerCase()}` : `${t.monthsShort[month]} ${day}`;
+  };
+  const shortDate = (key) => (lang === 'es' ? `${shortDay(key)} ${key.slice(0, 4)}` : `${shortDay(key)}, ${key.slice(0, 4)}`);
+  const longDay = (key) => {
+    const { month, day } = partsOf(key);
+    return lang === 'es' ? `${t.weekdays[weekdayOf(key)]} ${day} de ${t.months[month]}` : `${t.weekdays[weekdayOf(key)]}, ${t.months[month]} ${day}`;
+  };
+  const stamp = (instant) => `${shortDay(keyOf(instant))}, ${clockFormat.format(new Date(instant))}`;
+  const hoursMinutes = (minutes) => {
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    return h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`;
+  };
+  const compact = (minutes) => {
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
+  };
+  const percentText = (book, spaced) => {
+    const value = Math.round(book.percent ?? 0);
+    return `${book.percentEstimated ? '~' : ''}${value}${spaced && lang === 'es' ? ' %' : '%'}`;
+  };
+  const percentWords = (book) => `${book.percentEstimated ? `${t.about} ` : ''}${Math.round(book.percent ?? 0)} % ${t.percentRead}${book.percentEstimated ? ` (${t.estimated})` : ''}`;
+  const authorsOf = (book) => (book.authors || []).join(', ');
+
+  // A cover as the reader shows it; a dashed outline when there is no image.
+  const coverOf = (book, className) => {
+    const frame = el('span', { class: `${className}${book.cover ? '' : ' nocover'}` });
+    if (book.cover) {
+      const image = el('img', { src: book.cover, alt: '', loading: 'lazy', decoding: 'async' });
+      image.addEventListener('error', () => {
+        image.remove();
+        frame.classList.add('nocover');
+      });
+      frame.append(image);
+    }
+    return frame;
+  };
+
+  /* ---------- Panels ---------- */
+  // A book date later than the tracker's today says it is out of step, and
+  // points to the note that explains it, shown once in its panel as text, so
+  // it can be read without a pointer, a keyboard or a screen reader trick.
+  const mismatch = (flag, note) => (flag ? el('span', { class: 'mismatch', 'aria-describedby': note, text: ` (${t.mismatch})` }) : null);
+  const clockNote = (id, shown) => {
+    $(id).textContent = shown ? t.mismatchNote : '';
+    $(id).hidden = !shown;
+  };
+
+  function drawCurrent(view) {
+    const book = view.current;
+    const now = $('now');
+    const facts = $('facts');
+    now.replaceChildren();
+    facts.replaceChildren();
+    $('last-read').replaceChildren();
+    clockNote('current-clocknote', Boolean(book && (book.ahead.lastRead || book.ahead.started)));
+    if (!book) {
+      now.className = 'now empty';
+      now.append(el('p', { class: 'nothing', text: t.nothingNow }), el('p', { class: 'hint', text: t.nothingHint }));
+    } else {
+      now.className = 'now';
+      if (book.lastReadAt) $('last-read').append(`${t.lastRead} · ${stamp(book.lastReadAt)}`, ...[mismatch(book.ahead.lastRead, 'current-clocknote')].filter(Boolean));
+      const percent = Math.max(0, Math.min(100, book.percent ?? 0));
+      const scale = el('div', { class: `scale${book.percentEstimated ? ' estimated' : ''}`, 'aria-hidden': 'true' }, [
+        el('span', { class: 'fill', style: { width: `${percent}%` } }),
+        ...Array.from({ length: 9 }, (_, index) =>
+          el('span', { class: `tick${(index + 1) * 10 <= percent ? ' on' : ''}`, style: { left: `${(index + 1) * 10}%` } })),
+        el('span', { class: 'cursor', style: { left: `${percent}%` } }),
+      ]);
+      let remain = null;
+      if (book.minutesLeft !== null && book.minutesLeft !== undefined) {
+        remain = el('p', { class: 'remain' }, [t.leftAbout, el('strong', { text: hoursMinutes(book.minutesLeft) })]);
+      } else if (book.readingMinutes > 0) {
+        remain = el('p', { class: 'remain' }, [t.readSoFar, el('strong', { text: hoursMinutes(book.readingMinutes) })]);
+      }
+      const percentLine = el('p', { class: 'percent', title: book.percentEstimated ? t.estimated : null }, [
+        el('span', { 'aria-hidden': 'true', text: percentText(book, false) }),
+        sr(percentWords(book)),
+      ]);
+      now.append(
+        coverOf(book, 'cover'),
+        el('div', { class: 'info' }, [
+          el('div', {}, [
+            el('h3', { class: 'title', title: book.title, text: book.title }),
+            authorsOf(book) ? el('p', { class: 'author', text: authorsOf(book) }) : null,
+          ]),
+          el('div', {}, [el('div', { class: 'gauge' }, [percentLine, remain]), scale]),
+        ]),
+      );
+      if (book.startedAt) facts.append(el('span', {}, [`${t.started} · ${shortDate(keyOf(book.startedAt))}`, mismatch(book.ahead.started, 'current-clocknote')]));
+      if (book.percentPerHour !== null && book.percentPerHour !== undefined) {
+        facts.append(el('span', { text: `${t.pace} · ${numbers.format(book.percentPerHour)}${t.perHour}` }));
+      }
+    }
+
+    // The habit: the last seven days, today included.
+    const { week } = view;
+    const top = Math.max(1, ...week.map((day) => day.minutes));
+    $('week-total').replaceChildren(...[
+      el('span', { text: `${hoursMinutes(view.weekMinutes)} ${t.ofReadingShort}` }),
+      view.weekUnknown ? el('span', { text: t.unknownDays(view.weekUnknown) }) : null,
+    ].filter(Boolean));
+    $('week-bars').replaceChildren(...week.map((day) => {
+      const bar = day.minutes > 0
+        ? el('span', { class: 'b', style: { height: `${Math.max(8, (day.minutes / top) * 100)}%` } })
+        : el('span', { class: day.unknown ? 'b unknown' : 'b zero' });
+      const said = day.minutes > 0 ? `${day.minutes} min` : day.unknown ? t.readUnknown : t.noReading;
+      return el('li', { title: `${longDay(day.date)} · ${said}` }, [
+        bar,
+        el('span', { class: 'd', 'aria-hidden': 'true', text: t.initials[weekdayOf(day.date)] }),
+        sr(`${longDay(day.date)}: ${said}`),
+      ]);
+    }));
+  }
+
+  function drawStats(view) {
+    $('stats-year').textContent = String(view.year);
+    for (const [id, text] of [['fig-books', numbers.format(view.booksFinished)], ['fig-days', numbers.format(view.daysRead)], ['fig-time', compact(view.minutesRead)]]) {
+      $(id).textContent = text;
+      $(id).dataset.size = LeidoModel.figureSize(text);
+    }
+    $('fig-books-what').textContent = t.booksFinished(view.booksFinished);
+    $('fig-days-what').textContent = t.daysRead(view.daysRead);
+    $('streak').textContent = t.days(view.streak.current);
+    $('streak-since').textContent = view.streak.since ? t.since(shortDay(view.streak.since)) : '';
+    $('record').textContent = t.days(view.streak.best);
+    $('per-book').textContent = view.averageDaysToFinish === null ? '—' : t.days(view.averageDaysToFinish, numbers.format(view.averageDaysToFinish));
+
+    const perMonth = view.months;
+    const most = Math.max(...perMonth);
+    $('month-max').textContent = most > 0 ? t.mostIn(t.months[perMonth.indexOf(most)], most) : '';
+    $('month-bars').replaceChildren(...perMonth.map((count, month) => el('li', { title: `${t.months[month]} · ${t.days(count)}` }, [
+      el('span', { class: 'b', style: { height: count ? `${Math.max(4, (count / Math.max(1, most)) * 100)}%` : '0' } }),
+      el('span', { class: 'm', 'aria-hidden': 'true', text: t.monthsShort[month] }),
+      sr(`${t.months[month]}: ${t.days(count)}`),
+    ])));
+  }
+
+  function drawBooks(view) {
+    const { year, inProgress: reading, finished } = view;
+    $('books-year').textContent = String(year);
+    const groups = $('book-groups');
+    groups.replaceChildren();
+    clockNote('books-clocknote', [...reading, ...finished].some((book) => book.status === 'finished' && book.ahead.finished));
+    if (!reading.length && !finished.length) {
+      groups.append(el('p', { class: 'quiet', text: t.nothingYear(year) }));
+      return;
+    }
+    const item = (book) => {
+      const state = book.status === 'finished'
+        ? el('span', { class: 'state' }, book.finishedAt
+          ? [sr(`${t.finishedOn} `), el('time', { datetime: keyOf(book.finishedAt), text: shortDay(keyOf(book.finishedAt)) }), mismatch(book.ahead.finished, 'books-clocknote')]
+          : [])
+        : el('span', { class: 'state' }, [
+          el('span', { class: 'pct', 'aria-hidden': 'true', text: percentText(book, true) }),
+          sr(percentWords(book)),
+          el('span', { class: `mini${book.percentEstimated ? ' estimated' : ''}`, 'aria-hidden': 'true' }, [
+            el('i', { style: { width: `${Math.max(2, Math.min(100, book.percent ?? 0))}%` } }),
+          ]),
+        ]);
+      return el('li', {}, [
+        coverOf(book, 'thumb'),
+        el('span', {}, [
+          el('span', { class: 'name', title: book.title, text: book.title }),
+          authorsOf(book) ? el('span', { class: 'by', text: authorsOf(book) }) : null,
+          book.cover ? null : sr(` (${t.noCover})`),
+        ]),
+        state,
+      ]);
+    };
+    const group = (name, list, shown) => {
+      if (!list.length) return;
+      const items = list.map(item);
+      items.forEach((node, index) => { node.hidden = index >= shown; });
+      groups.append(el('h3', { class: 'group', text: `${name} · ${list.length}` }), el('ul', { class: 'list' }, items));
+      if (list.length > shown) {
+        const toggle = el('button', { type: 'button', class: 'more', 'aria-expanded': 'false', text: t.showAll(list.length) });
+        toggle.addEventListener('click', () => {
+          const open = toggle.getAttribute('aria-expanded') !== 'true';
+          items.forEach((node, index) => { node.hidden = !open && index >= shown; });
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.textContent = open ? t.showFewer : t.showAll(list.length);
+        });
+        groups.append(toggle);
+      }
+    };
+    group(t.inProgress, reading, 4);
+    group(t.finished, finished, 6);
+  }
+
+  function drawCalendar(view) {
+    const { year, marks: days } = view;
+    $('activity-days').textContent = t.daysYear(view.activityDays, year);
+    const months = [];
+    for (let month = 0; month < 12; month += 1) {
+      const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+      const own = days.filter((day) => day.date.startsWith(prefix));
+      if (!own.length) continue;
+      const read = view.months[month];
+      const offset = (weekdayOf(own[0].date) + 6) % 7;
+      const cells = [...Array.from({ length: offset }, () => null), ...own];
+      const rows = [];
+      for (let start = 0; start < cells.length; start += 7) {
+        const week = cells.slice(start, start + 7);
+        while (week.length < 7) week.push(null);
+        rows.push(el('tr', {}, week.map((day) => {
+          if (!day) return el('td');
+          const number = Number(day.date.slice(8, 10));
+          const { kind } = day;
+          const said = { future: t.future, unknown: t.readUnknown, none: t.noReading }[kind] || `${day.minutes} min`;
+          return el('td', { title: `${shortDay(day.date)} · ${said}` }, [el('span', { class: `mark ${kind}` }), sr(`${number}: ${said}`)]);
+        })));
+      }
+      const monday = ['1', '2', '3', '4', '5', '6', '0'].map(Number);
+      months.push(el('table', {}, [
+        el('caption', {}, [el('span', { class: 'cap' }, [
+          el('span', { class: 'm' }, [el('span', { 'aria-hidden': 'true', text: t.monthsShort[month] }), sr(t.months[month])]),
+          el('span', { class: 'n' }, [el('span', { 'aria-hidden': 'true', text: String(read) }), sr(`, ${t.readingDays(read)}`)]),
+        ])]),
+        el('thead', {}, [el('tr', {}, monday.map((weekday) =>
+          el('th', { scope: 'col' }, [el('span', { 'aria-hidden': 'true', text: t.initials[weekday] }), sr(t.weekdays[weekday])])))]),
+        el('tbody', {}, rows),
+      ]));
+    }
+    $('months').replaceChildren(...months);
+  }
+
+  /* ---------- Loading ---------- */
+  const notice = (title, text, retry) => {
+    $('notice-title').textContent = title;
+    $('notice-text').textContent = text || '';
+    $('notice-text').hidden = !text;
+    $('retry').hidden = !retry;
+    $('notice').hidden = false;
+    $('panels').hidden = true;
+  };
+
+  // The dashboard straight from the tracker, never from the browser's cache,
+  // and given up on after a while so a lost answer cannot hold the page.
+  async function getJson(path) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15_000);
+    try {
+      const response = await fetch(path, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error(`${path}: ${response.status}`);
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Every date, the year and the time zone on the page are the tracker's,
+  // from the answer being drawn; with no answer the page names no date.
+  function show({ state, view }) {
+    if (state !== 'loaded') {
+      $('today').textContent = '';
+      $('today').removeAttribute('datetime');
+      $('synced').textContent = '';
+      if (state === 'loading') notice(t.loading);
+      else notice(t.errorTitle, t.errorText, true);
+      return;
+    }
+    useZone(view.timeZone);
+    drawYearParts(view.year);
+    $('today').textContent = shortDate(view.today);
+    $('today').dateTime = view.today;
+    $('synced').textContent = view.updatedAt ? `${t.synced} · ${stamp(view.updatedAt)}` : t.neverSynced;
+    if (typeof showSync === 'function') showSync(view);
+    if (view.notice === 'first') {
+      if (view.sync) {
+        $('notice').hidden = $('panels').hidden = true;
+        return;
+      }
+      return notice(t.firstTitle, t.firstText, true);
+    }
+    $('notice').hidden = true;
+    $('panels').hidden = false;
+    drawCurrent(view);
+    drawStats(view);
+    drawBooks(view);
+    drawCalendar(view);
+  }
+  const load = LeidoModel.loader(getJson, show);
+
+  // A card image remembers that it failed, so trying again can reload it.
+  function watchImage(image) {
+    image.addEventListener('error', () => image.setAttribute('data-failed', ''));
+    return image;
+  }
+  // Trying again also reloads the gallery's previews that may have failed with
+  // the rest: every widget, which shows its own notice when it cannot load,
+  // and the card images that did not load.
+  function refreshPreviews() {
+    for (const widget of document.querySelectorAll('#widget-list leido-widget')) widget.replaceWith(widget.cloneNode(false));
+    for (const image of document.querySelectorAll('#card-list img[data-failed]')) {
+      const fresh = watchImage(image.cloneNode(false));
+      fresh.removeAttribute('data-failed');
+      image.replaceWith(fresh);
+    }
+  }
+  $('retry').addEventListener('click', () => {
+    refreshPreviews();
+    load();
+  });
+  load();
+  /* /reader */
+
+  // A fresh library can take a while to populate. Refresh the local view
+  // only. This never initiates a poll or sends a request to Amazon.
+  let refresh, initialChecks = 0;
+  function showSync(view) {
+    clearTimeout(refresh);
+    const status = view.sync;
+    $('sync-status').hidden = !view.sample && !status;
+    $('sync-retry').hidden = !status?.verificationRequired || !!status.retryAt;
+    $('sync-text').textContent = view.sample ? t.preview
+      : status?.retryAt ? t.waitUntil(stamp(status.retryAt)) : status ? t.check : '';
+    if (view.sample) {
+      $('agents').hidden = true;
+      document.querySelector('a[href="#agents"]').parentElement.hidden = true;
+      $('synced').textContent = t.preview;
+    } else if (status?.retryAt || (!status && !view.updatedAt && initialChecks++ < 36)) {
+      refresh = setTimeout(load, status?.retryAt ? 60_000 : 10_000);
+    }
+  }
+
+  $('sync-retry').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector('button');
+    if (button.disabled) return;
+    button.disabled = true;
+    button.textContent = t.resuming;
+    const input = $('retry-code');
+    const code = input.value.trim();
+    input.value = '';
+    try {
+      const response = await fetch('/api/setup/retry', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }), cache: 'no-store',
+      });
+      if ([401, 403, 400].includes(response.status)) throw new Error();
+      await load();
+      if (!response.ok || !(await response.json()).ok) {
+        if (!$('sync-retry').hidden) $('sync-text').textContent = t.retryFailed;
+      } else refreshPreviews();
+    } catch {
+      $('sync-text').textContent = t.retryFailed;
+    } finally {
+      button.disabled = false;
+      button.textContent = t.resume;
+    }
+  });
+
+  /* ---------- Sharing: cards, the widget, MCP and JSON ---------- */
+  const base = location.origin;
+  const withLang = (path) => (lang === 'es' ? `${path}${path.includes('?') ? '&' : '?'}lang=es` : path);
+  const copyButton = (button, text) => {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = t.copied;
+      } catch {
+        button.textContent = t.copyFailed;
+      }
+      setTimeout(() => { button.textContent = t.copy; }, 1500);
+    });
+    return button;
+  };
+  const snippet = (text) => el('div', { class: 'snippet' }, [
+    el('pre', {}, [el('code', { text })]),
+    copyButton(el('button', { type: 'button', text: t.copy }), text),
+  ]);
+
+  // The parts of the gallery that name a year: none at first, then the
+  // tracker's once the dashboard has loaded, so the page names one year.
+  let galleryYear;
+  function drawYearParts(year) {
+    if (year === galleryYear) return;
+    galleryYear = year;
+    const links = LeidoModel.galleryLinks(year);
+    $('card-list').replaceChildren(...links.cards.map((plain, index) => {
+      const label = t.cardNames[index];
+      const name = typeof label === 'function' ? label(year) : label;
+      const path = withLang(plain);
+      return el('section', { class: 'option' }, [
+        el('h4', { text: name }),
+        el('div', { class: 'preview' }, [watchImage(el('img', { src: path, alt: name, loading: 'lazy' }))]),
+        snippet(`![${name}](${base}${path})`),
+      ]);
+    }));
+    $('api').textContent = links.api.map((path) => base + path).join('\n');
+  }
+  drawYearParts(null);
+
+  const widgets = [
+    [['view', 'current']],
+    [['view', 'stats']],
+    [['view', 'books']],
+    [['view', 'books'], ['layout', 'list']],
+    [['view', 'heatmap']],
+  ].map((attributes) => (lang === 'es' ? [...attributes, ['lang', 'es']] : attributes));
+  const widgetOptions = widgets.map((attributes, index) => {
+    const widget = document.createElement('leido-widget');
+    for (const [key, value] of attributes) widget.setAttribute(key, value);
+    const tag = `<leido-widget ${attributes.map(([key, value]) => `${key}="${value}"`).join(' ')}></leido-widget>`;
+    return el('section', { class: 'option' }, [el('h4', { text: t.widgetNames[index] }), el('div', { class: 'preview' }, [widget]), snippet(tag)]);
+  });
+  $('widget-list').replaceChildren(snippet(`<script src="${base}/widget.js" crossorigin="anonymous" defer><\/script>`), el('div', { class: 'options' }, widgetOptions));
+
+  const mcp = JSON.stringify({ mcpServers: { leido: { type: 'http', url: `${base}/mcp` } } }, null, 2);
+  $('mcp').textContent = mcp;
+  copyButton(document.querySelector('[data-copy="mcp"]'), mcp);
+})();
+</script>
+</body>
+</html>

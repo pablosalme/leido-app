@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Leído · Tus lecturas de Kindle en cifras</title>
+  <meta name="description" content="Sigue el progreso, el ritmo y el tiempo de tus lecturas de Kindle sin apuntar nada. Prueba la demo de Leído o descarga la beta gratuita para tu equipo.">
+  <meta property="og:title" content="Leído · Tus lecturas de Kindle en cifras">
+  <meta property="og:description" content="Descubre tu ritmo, tus rachas y cuánto te queda para terminar cada libro. Gratis y de código abierto.">
+  <meta property="og:url" content="https://leido.pabsalme.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://leido.pabsalme.com/share.png">
+  <meta property="og:image:alt" content="Leído muestra el progreso y el ritmo de lectura de Don Quijote en una pantalla de tinta electrónica.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://leido.pabsalme.com/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/landing.css">
+  <script defer src="/landing.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="bookmark" viewBox="0 0 28 40">
+      <path d="M1 3a2 2 0 0 1 2-2h22a2 2 0 0 1 2 2v35L14 30 1 38Z" fill="var(--amber)" stroke="none"/>
+      <path d="m7.5 15 4.5 4.7L21 10" stroke="#1b1c19" stroke-width="3.1"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.71 1.26 3.37.97.1-.75.4-1.26.74-1.55-2.57-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.48.11-3.06 0 0 .98-.31 3.19 1.19a10.94 10.94 0 0 1 5.82 0c2.21-1.5 3.19-1.19 3.19-1.19.64 1.58.24 2.77.12 3.06a4.48 4.48 0 0 1 1.19 3.11c0 4.45-2.72 5.43-5.3 5.72.42.37.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    </symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 18 6M6 6h12v12"/></symbol>
+    <symbol id="chevron" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></symbol>
+  </svg>
+  <a class="skip" href="#start" data-en="Skip to content">Saltar al contenido</a>
+  <header class="wrap mast">
+    <a class="brand" href="#start"><svg aria-hidden="true"><use href="#bookmark"/></svg>Leído</a>
+    <nav aria-label="Navegación" data-label="Navigation">
+      <a href="#how" data-en="How it works">Cómo funciona</a>
+      <a href="#install" data-en="Download">Descargar</a>
+      <a href="#faq" data-en="FAQ">Preguntas</a>
+    </nav>
+    <div class="tools">
+      <div class="languages" role="group" aria-label="Idioma" data-label="Language">
+        <a href="/?lang=es" lang="es" hreflang="es" aria-label="ES · Español" aria-current="true">ES</a><span aria-hidden="true">/</span><a href="/?lang=en" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+      </div>
+      <a class="repo" href="https://github.com/pablosalme/leido-app"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+    </div>
+  </header>
+  <main id="start">
+    <section class="wrap hero" aria-labelledby="headline">
+      <div class="intro">
+        <p class="eyebrow"><span class="live" aria-hidden="true"></span><span data-en="Kindle reading tracker">Seguimiento de lectura para Kindle</span></p>
+        <h1 id="headline"><span data-en="Your reading,">Tu lectura,</span><br><em data-en="in numbers.">en cifras.</em></h1>
+        <p class="desc" data-en="Leído tracks your Kindle progress, reading pace and streaks. See how long you have left in each book without logging a single page.">Leído registra tu progreso en Kindle, calcula tu ritmo y te dice cuánto te queda para terminar cada libro. Sin apuntar nada.</p>
+        <div class="actions">
+          <a class="button primary demo" href="/demo/?lang=es"><span data-en="Explore the demo">Ver la demo</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+          <a class="button" href="#install"><svg aria-hidden="true"><use href="#download"/></svg><span data-en="Get Leído">Descargar Leído</span></a>
+        </div>
+        <p class="caption"><span data-en="Free and open source">Gratis y de código abierto</span><span class="sep">·</span><a href="https://github.com/pablosalme/leido-app/releases/tag/v{{version}}">Beta {{beta}}</a></p>
+      </div>
+      <figure class="reader" aria-label="Tarjetas de ejemplo" data-label="Sample cards">
+        <div class="shell">
+          <div class="screen" id="shots">
+            <img src="/screens/current-es.svg" width="406" height="348" alt="Don Quijote de la Mancha, de Miguel de Cervantes, al 42 %" data-alt="Don Quijote de la Mancha by Miguel de Cervantes, 42% read" fetchpriority="high">
+            <img src="/screens/stats-es.svg" width="406" height="334" alt="Resumen de libros, días leídos y rachas del año" data-alt="Yearly book count, reading days and streaks" hidden>
+            <img src="/screens/time-es.svg" width="406" height="329" alt="Tiempo total y hábitos de lectura por día de la semana" data-alt="Total reading time and reading habits by weekday" hidden>
+          </div>
+          <span class="led"></span>
+          <div class="keys">
+            <button type="button" data-step="-1" aria-controls="shots" aria-label="Tarjeta anterior" data-label="Previous card"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+            <button type="button" data-step="1" aria-controls="shots" aria-label="Siguiente tarjeta" data-label="Next card"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          </div>
+        </div>
+        <figcaption>
+          <button type="button" data-step="-1" aria-controls="shots" aria-label="Anterior" data-label="Previous"><svg aria-hidden="true"><use href="#right"/></svg></button>
+          <span id="view" aria-live="polite" aria-atomic="true">01 / 03 · Lectura actual</span>
+          <button type="button" data-step="1" aria-controls="shots" aria-label="Siguiente" data-label="Next"><svg aria-hidden="true"><use href="#right"/></svg></button>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="wrap explain" id="how" aria-labelledby="how-title">
+      <h2 id="how-title" data-en="How it works">Cómo funciona</h2>
+      <ol class="steps">
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 56 48"><rect x="7" y="6" width="42" height="29" rx="3"/><path d="M3 40h50M22 35h12M28 12v16m-6-6 6 6 6-6"/></svg>
+          <h3 data-en="Open Leído">Abre Leído</h3>
+          <p data-en="Download it for your computer and open the launcher. Your dashboard lives in your browser, on your own machine.">Descárgalo en tu ordenador y abre el archivo de inicio. El panel se abre en el navegador de tu propio equipo.</p>
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 56 48"><rect x="5" y="3" width="30" height="40" rx="4"/><path d="M10 9h20v24H10zm8 29h4M40 11c9 0 9 10 9 10m0 0-5-5m5 5 4-6M52 27c0 8-11 9-11 9m0 0 6 4m-6-4 4-6"/></svg>
+          <h3 data-en="Connect your Kindle">Conecta tu Kindle</h3>
+          <p data-en="Sign in on Amazon and paste the return address into your local setup. Leído never gets your password.">Inicia sesión en Amazon y pega la dirección de vuelta en tu instalación. Leído nunca recibe tu contraseña.</p>
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 56 48"><path d="M28 12C21 7 11 7 5 8v29c8-1 16-1 23 4 7-5 15-5 23-4V8c-6-1-16-1-23 4Zm0 0v29M11 16q6-1 11 2m-11 5q6-1 11 2"/><path class="ribbon" d="M36 8V3h9v21l-4.5-4-4.5 4Z"/></svg>
+          <h3 data-en="Keep reading">Sigue leyendo</h3>
+          <p data-en="Leave Leído running while you read. Whenever your Kindle syncs, Leído can pick up progress and estimate your pace.">Deja Leído abierto mientras lees. Cuando tu Kindle se sincronice, Leído podrá detectar el avance y estimar tu ritmo.</p>
+        </li>
+      </ol>
+      <a class="textlink demo" href="/demo/?lang=es"><span data-en="Try the dashboard with sample books">Prueba el panel con libros de ejemplo</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </section>
+    <section class="download-zone" id="install" aria-labelledby="download-title">
+      <div class="wrap duo">
+        <div>
+          <p class="eyebrow">Beta {{beta}}</p>
+          <h2 id="download-title" data-en="Get Leído">Descarga Leído</h2>
+          <p data-en="Choose your computer. The packages include Node.js. Extract the whole folder, open the launcher and keep its window open to track your reading.">Elige tu equipo. Los paquetes incluyen Node.js. Extrae toda la carpeta, abre el archivo de inicio y deja la ventana abierta para registrar tus lecturas.</p>
+          <a class="textlink guide" href="https://github.com/pablosalme/leido-app/blob/main/docs/inicio.md"><span data-en="Setup guide">Guía de instalación</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="platforms">
+          <details data-os="macos" open>
+            <summary>macOS<svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+            <p data-en="Open Leido.command. Pick Apple silicon for a Mac with an M-series chip, or Intel for older Macs.">Abre Leido.command. Elige Apple Silicon para los Mac con chip de la serie M o Intel para los anteriores.</p>
+            <div class="files">
+              <a href="{{release}}-macos-arm64.zip"><svg aria-hidden="true"><use href="#download"/></svg>Apple Silicon</a>
+              <a href="{{release}}-macos-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg>Intel</a>
+            </div>
+          </details>
+          <details data-os="windows">
+            <summary>Windows<svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+            <p data-en="Open Leido.cmd from the extracted folder. Most PCs use x64.">Abre Leido.cmd desde la carpeta extraída. La mayoría de los PC usan x64.</p>
+            <div class="files">
+              <a href="{{release}}-windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg>Windows x64</a>
+              <a href="{{release}}-windows-arm64.zip"><svg aria-hidden="true"><use href="#download"/></svg>Windows ARM64</a>
+            </div>
+          </details>
+          <details data-os="linux">
+            <summary>Linux<svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+            <p data-en="Run ./Leido.sh in the extracted folder. Requires a recent distribution with glibc.">Ejecuta ./Leido.sh en la carpeta extraída. Necesitas una distribución reciente con glibc.</p>
+            <div class="files">
+              <a href="{{release}}-linux-x64.tar.gz"><svg aria-hidden="true"><use href="#download"/></svg>Linux x64</a>
+              <a href="{{release}}-linux-arm64.tar.gz"><svg aria-hidden="true"><use href="#download"/></svg>Linux ARM64</a>
+            </div>
+          </details>
+          <details data-os="docker">
+            <summary>Docker<svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+            <p data-en="For a machine that stays on. Use Docker Compose and keep the data volume.">Para un equipo que se queda encendido. Usa Docker Compose y conserva el volumen de datos.</p>
+            <pre><code>git clone --branch v{{version}} --depth 1 https://github.com/pablosalme/leido-app.git
+cd leido-app
+docker compose up</code></pre>
+            <button type="button" class="copy" data-en="Copy commands">Copiar comandos</button>
+            <p class="prebuilt" data-en="You can also download an image and load it with docker load.">También puedes descargar una imagen y cargarla con docker load.</p>
+            <div class="files">
+              <a href="{{release}}-docker-amd64.tar.gz"><svg aria-hidden="true"><use href="#download"/></svg>Docker AMD64</a>
+              <a href="{{release}}-docker-arm64.tar.gz"><svg aria-hidden="true"><use href="#download"/></svg>Docker ARM64</a>
+            </div>
+          </details>
+          <p class="integrity"><a href="https://github.com/pablosalme/leido-app/releases/tag/v{{version}}" data-en="Release notes">Notas de la versión</a><span class="sep">·</span><a href="https://github.com/pablosalme/leido-app/releases/download/v{{version}}/SHA256SUMS" data-en="Checksums">Sumas de verificación</a></p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap duo faq" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" data-en="Questions">Preguntas frecuentes</h2>
+      <div>
+        <details>
+          <summary><span data-en="Do I need a server or a Leído account?">¿Necesito un servidor o una cuenta de Leído?</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <p data-en="Your computer is enough. Leído runs there and opens a local dashboard. You only sign in to Amazon. The online demo uses sample books and never asks for a login.">Basta con tu ordenador. Leído se ejecuta ahí y abre un panel local. Solo inicias sesión en Amazon. La demo de esta web utiliza libros de ejemplo y nunca pide iniciar sesión.</p>
+        </details>
+        <details>
+          <summary><span data-en="What if my computer is off?">¿Qué pasa si apago el ordenador?</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <p data-en="Tracking pauses. When you reopen Leído, it checks your latest synced position. A jump between two positions cannot tell you exactly how long you read. You can also import past sessions from an Amazon data export.">El seguimiento se pausa. Cuando vuelvas a abrir Leído, consultará la última posición sincronizada. Un salto de posición no permite reconstruir la duración exacta de cada sesión. También puedes importar sesiones anteriores desde una exportación de datos de Amazon.</p>
+        </details>
+        <details>
+          <summary><span data-en="Who can see my reading?">¿Quién puede ver lo que leo?</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <p data-en="Your library and Amazon device credentials stay on your machine. Keep your data folder private. Sharing online and external cover searches are optional. If you make your tracker public, visitors can see books, reading times and activity.">Tu biblioteca y las credenciales de dispositivo de Amazon se guardan en tu equipo. Protege la carpeta de datos. Compartir en internet y buscar portadas externas son opciones voluntarias. Si haces público tu tracker, los visitantes podrán ver libros, horarios y actividad.</p>
+        </details>
+        <details>
+          <summary><span data-en="Does it work with my Kindle books?">¿Funciona con todos mis libros?</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <p data-en="Leído tracks Kindle purchases and Send to Kindle documents that sync with Amazon. Progress on personal documents is approximate. USB-only files are invisible. This beta has been tested with a real Amazon.es account. Other stores are experimental.">Leído detecta las compras Kindle y los documentos que sincronizas mediante Send to Kindle. En los documentos personales el porcentaje es aproximado. Los archivos copiados solo por USB no aparecen. La beta se ha probado con una cuenta real de Amazon.es. Las demás tiendas son experimentales.</p>
+        </details>
+        <details>
+          <summary><span data-en="Can I share my progress?">¿Puedo compartir mi progreso?</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <p data-en="You can save an SVG card as an image. If you choose to publish your tracker, you can also embed a live widget, use the JSON API or connect tools through MCP.">Puedes guardar una tarjeta SVG como imagen. Si decides publicar tu instalación, también puedes insertar un widget en tu web, usar la API JSON o conectar herramientas por MCP.</p>
+        </details>
+        <details>
+          <summary><span data-en="Is this an official Amazon app?">¿Es una aplicación oficial de Amazon?</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <p data-en="Leído is an independent open-source project. It uses private Amazon interfaces that can change or stop working. Check Amazon’s terms before connecting. You can remove the device named leido from your Amazon account at any time.">Leído es un proyecto independiente de código abierto. Usa interfaces privadas de Amazon que pueden cambiar o dejar de funcionar. Revisa las condiciones de Amazon antes de conectar tu cuenta. Puedes retirar el dispositivo llamado leido desde tu cuenta de Amazon en cualquier momento.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#start"><svg aria-hidden="true"><use href="#bookmark"/></svg>Leído</a>
+    <div><a href="https://pabsalme.com">pabsalme.com</a><a href="https://github.com/pablosalme/leido-app/blob/main/SECURITY.md" data-en="Security">Seguridad</a><a href="https://github.com/pablosalme/leido-app/issues" data-en="Feedback">Sugerencias</a></div>
+    <p data-en="Kindle is a trademark of Amazon.com, Inc. Leído is not affiliated with Amazon.">Kindle es una marca de Amazon.com, Inc. Leído no está afiliado a Amazon.</p>
+  </footer>
+</body>
+</html>

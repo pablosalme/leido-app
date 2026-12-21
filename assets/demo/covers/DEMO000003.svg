@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="540" viewBox="0 0 360 540" role="img" aria-label="The Name of the Rose">
+  <title>The Name of the Rose · Umberto Eco</title>
+  <defs>
+    <g id="petal">
+      <path d="M0-15Q-45-72 0-98Q45-72 0-15Z" stroke="#262b26" fill="#373e36"/>
+      <path d="M0-33Q-23-67 0-83Q23-67 0-33Z" fill="#c2c7b9"/>
+      <path d="M0-48Q-13-67 0-74Q13-67 0-48Z" fill="#262b26"/>
+    </g>
+  </defs>
+  <rect width="360" height="540" fill="#d9dbcc"/>
+  <rect x="14" y="13" width="332" height="514" fill="none" stroke="#232822" stroke-width="2"/>
+  <rect x="20" y="19" width="320" height="502" fill="none" stroke="#232822"/>
+  <g transform="translate(180,321)">
+    <circle r="126" fill="none" stroke="#262b26" stroke-width="3"/>
+    <circle r="115" fill="none" stroke="#262b26" stroke-width="10"/>
+    <circle r="103" fill="#e9e9dc" stroke="#262b26" stroke-width="2"/>
+    <use href="#petal"/><use href="#petal" transform="rotate(45)"/>
+    <use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/>
+    <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/>
+    <use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/>
+    <circle r="24" fill="#292e27" stroke="#e9e9dc" stroke-width="5"/>
+    <circle r="9" fill="#e9e9dc"/>
+  </g>
+  <path d="M38 118H96M264 118H322M41 207H109M251 207H319M41 447H319" stroke="#252921" stroke-width="2"/>
+  <g fill="#242922" font-family="Georgia,serif" text-anchor="middle">
+    <text x="180" y="82" font-size="46" letter-spacing="-2">THE NAME</text>
+    <text x="180" y="127" font-size="25" letter-spacing="3">OF THE</text>
+    <text x="181" y="188" font-size="80" letter-spacing="-2">ROSE</text>
+    <text x="180" y="491" font-size="28" letter-spacing="2">UMBERTO ECO</text>
+  </g>
+</svg>

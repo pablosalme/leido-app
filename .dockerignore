@@ -1,0 +1,14 @@
+# Ship only application source to the builder.
+**
+!package.json
+!LICENSE
+!assets/
+!assets/demo/
+!assets/demo/covers/
+!assets/demo/covers/*.svg
+!src/
+!src/**/*.ts
+!public/
+!public/*.html
+!public/*.js
+!public/*.svg

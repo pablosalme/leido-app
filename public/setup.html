@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Set up Leído</title>
+<style>
+  /* The same reader as the home page: bezel, paper-grey screen, black type.
+     The setup is two pages on it, and the scale under the title shows how far
+     along it is. */
+  :root {
+    color-scheme: light dark;
+    --room: #c4c6c2; --ink: #141615; --mut: #393d38; --rule: #8e948c; --face: #e3e5dc; --shade: #d5d9d1;
+    --track: #bfc3bb; --field: #eef0e8; --led: #0e7770; --focus: #0e7770;
+    --sans: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
+    --mono: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --room: #111314; --ink: #f1f0df; --mut: #cbccbf; --rule: #81847c; --face: #232726; --shade: #1c1e1e; --track: #434744; --field: #1a1d1c; --led: #ebae60; --focus: #ebae60; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--room); }
+  body { margin: 0; min-height: 100vh; background: var(--room); color: var(--ink); font: 17px/1.55 var(--sans); padding: clamp(7px, 4vw, 48px) clamp(7px, 3vw, 42px); }
+  h1, h2, p, ol { margin: 0; }
+  a { color: inherit; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+  .device { position: relative; max-width: 640px; margin: 0 auto; border: 2px solid #44484c; border-radius: 30px; background: linear-gradient(115deg, #35383b, #16181a 65%, #282a2d); padding: 19px 43px 24px 19px; box-shadow: 0 3px 1px #080809, 0 15px 26px -10px #0006, inset 0 1px #ffffff42; }
+  .device::before { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--led); box-shadow: 0 0 0 1px #111, inset 0 1px #fff8; right: 19px; top: 48px; }
+  .device::after { content: ""; position: absolute; top: 40%; right: 12px; width: 14px; height: 63px; border: 1px solid #0b0b0b; border-radius: 10px; background: linear-gradient(90deg, #545858, #171a1a); box-shadow: 0 1px #fff3, 0 73px 0 -1px #2c2f31, 0 73px #0b0b0b; }
+  .screen { position: relative; border-radius: 11px; overflow: hidden; padding: 0 6% 26px; background: linear-gradient(125deg, var(--shade), var(--face) 46%, var(--shade)); box-shadow: 0 0 0 2px #0e0e0e, inset 0 2px 6px #0003; }
+  .screen::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .035; border-radius: inherit; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h128v128H0z' filter='url(%23g)'/%3E%3C/svg%3E"); }
+
+  header { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 20px 0 15px; border-bottom: 2px solid var(--ink); }
+  h1 { font: 700 clamp(24px, 5vw, 34px)/1.1 var(--sans); letter-spacing: -.04em; }
+  header p { font: 14px var(--mono); color: var(--mut); text-align: right; white-space: nowrap; }
+  /* How far along the setup is, drawn as the reader's progress scale. */
+  .scale { position: relative; height: 8px; margin: 26px 0 0; border: 1px solid var(--ink); background: var(--track); }
+  .scale .fill { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+  .scale .tick { position: absolute; top: 0; width: 1px; height: 50%; background: var(--ink); }
+  .scale .tick.on { background: var(--face); }
+  .scale .cursor { position: absolute; bottom: calc(100% + 2px); width: 10px; height: 6px; transform: translateX(-50%); background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .intro { margin-top: 18px; color: var(--mut); font-size: 16px; }
+
+  section { margin-top: 30px; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 1.5px solid var(--ink); }
+  h2 { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; line-height: 1.25; letter-spacing: .08em; text-transform: uppercase; }
+  h2 svg { flex: none; width: 24px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
+  h2:focus { outline: none; }
+  h2:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .head .step { font: 14px var(--mono); color: var(--mut); white-space: nowrap; }
+
+  form { margin-top: 20px; }
+  label { display: block; font-size: 15px; font-weight: 700; margin: 0 0 7px; }
+  .field { margin-bottom: 20px; }
+  input, select, textarea { display: block; width: 100%; font: 17px/1.4 var(--sans); color: var(--ink); background: var(--field); border: 2px solid var(--ink); border-radius: 7px; padding: 10px 13px; }
+  #code { font-family: var(--mono); letter-spacing: .04em; }
+  select { appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: calc(100% - 21px) 52%, calc(100% - 15px) 52%; background-size: 6px 6px; background-repeat: no-repeat; }
+  textarea { min-height: 108px; resize: vertical; font: 14px/1.5 var(--mono); word-break: break-all; }
+  ::placeholder { color: var(--mut); opacity: .8; }
+  .help { font-size: 14px; color: var(--mut); margin-top: 6px; }
+  .notice { display: grid; gap: 6px; margin-top: 16px; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 7px; background: var(--field); font-size: 15px; overflow-wrap: anywhere; }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 18px; cursor: pointer; overflow-wrap: anywhere; }
+  .check input { flex: none; width: 20px; height: 20px; margin: 2px 0; padding: 0; accent-color: var(--ink); }
+  .check .help { display: block; font-weight: 400; }
+  .back { margin-top: 12px; background: transparent; color: var(--ink); border-color: transparent; padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
+  details { margin-top: 12px; font: 14px/1.5 var(--sans); overflow-wrap: anywhere; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { margin-top: 8px; }
+
+  /* Keys: inked when they are the next thing to press, outlined otherwise. */
+  button, .button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 11px 22px; font: 700 15px/1.2 var(--sans); letter-spacing: .02em; border: 2px solid var(--ink); border-radius: 8px; background: var(--ink); color: var(--face); text-decoration: none; cursor: pointer; }
+  button:hover, .button:hover { background: transparent; color: var(--ink); }
+  button:disabled { opacity: .55; cursor: progress; background: var(--ink); color: var(--face); }
+  .button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 20px 0 0; }
+  .steps li { counter-increment: step; position: relative; padding-left: 42px; margin-bottom: 16px; }
+  .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 6px; font: 700 14px/1 var(--mono); }
+  .steps li:first-child { padding-top: 2px; }
+  .steps li:not(:first-child) { padding-top: 3px; }
+  .steps strong { white-space: nowrap; }
+
+  .done p { margin-top: 18px; }
+  .done .button { margin-top: 22px; }
+
+  .error { display: flex; gap: 12px; align-items: flex-start; margin-top: 24px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--field); font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+  .error::before { content: "!"; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--face); font: 700 15px/1 var(--sans); }
+  .error:empty { display: none; }
+
+  footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid var(--ink); font: 13px/1.6 var(--mono); color: var(--mut); }
+
+  @media (max-width: 500px) {
+    body { padding: 7px; font-size: 16px; }
+    .device { padding: 11px 22px 14px 10px; border-radius: 20px; }
+    .device::before { right: 9px; top: 30px; }
+    .device::after { right: 5px; width: 9px; height: 44px; box-shadow: 0 53px 0 -1px #2c2f31, 0 53px #0b0b0b; }
+    .screen { padding: 0 5% 20px; }
+    header p { font-size: 12px; }
+    button, .button { width: 100%; justify-content: center; }
+  }
+  @media (forced-colors: active) { .scale, .scale * { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<main class="device">
+<div class="screen">
+<header>
+  <h1 data-i18n="title">Set up Leído</h1>
+  <p id="progress">1 / 2</p>
+</header>
+<div class="scale" aria-hidden="true"><span class="fill" id="fill"></span><span class="tick" style="left:50%"></span><span class="cursor" id="cursor"></span></div>
+<p class="intro" data-i18n="intro">Sign in on Amazon’s own page to track your reading. Your password never passes through Leído.</p>
+<div class="notice" id="privacy" role="status" hidden>
+  <p id="local" data-i18n="local"></p>
+  <p id="public" hidden><strong data-i18n="publicTitle"></strong> <span data-i18n="publicWarning"></span></p>
+  <p id="mcp-sites" data-i18n="mcpSites" hidden></p>
+  <p id="covers" data-i18n="covers" hidden></p>
+</div>
+<noscript><p class="error"><span><span lang="en">This page needs JavaScript to connect your Amazon account.</span><br><span lang="es">Esta página necesita JavaScript para conectar tu cuenta de Amazon.</span></span></p></noscript>
+
+<section id="step-code" aria-labelledby="step-code-title">
+  <div class="head">
+    <h2 id="step-code-title" tabindex="-1"><svg viewBox="0 0 24 23" aria-hidden="true"><path d="M2 9L4 3H20L22 9ZM2 9V20H22V9M2 9Q4.5 12 7 9Q9.5 12 12 9Q14.5 12 17 9Q19.5 12 22 9M9.5 20V14H14.5V20"/></svg><span data-i18n="storeTitle">Your Amazon store</span></h2>
+    <span class="step" aria-hidden="true">1/2</span>
+  </div>
+  <form id="start">
+    <div class="field">
+      <label for="code" data-i18n="codeLabel">Setup code</label>
+      <input id="code" name="code" autocomplete="off" spellcheck="false" autocapitalize="off" required aria-describedby="code-help">
+      <p class="help" id="code-help" data-i18n="codeHelp">Printed in the terminal where Leído started.</p>
+    </div>
+    <div class="field" id="store-field" hidden>
+      <label for="region" data-i18n="storeLabel">Amazon store where you buy Kindle books</label>
+      <select id="region" name="region"></select>
+    </div>
+    <label class="check" id="history-field" hidden>
+      <input id="reuse" type="checkbox" autocomplete="off">
+      <span><span data-i18n="reuse"></span><span class="help" data-i18n="reuseHelp"></span></span>
+    </label>
+    <label class="check" id="publish-field" hidden>
+      <input id="publish" type="checkbox" autocomplete="off">
+      <span data-i18n="publish"></span>
+    </label>
+    <button type="submit" data-i18n="continue" disabled>Continue</button>
+  </form>
+</section>
+
+<section id="step-signin" aria-labelledby="step-signin-title" hidden>
+  <div class="head">
+    <h2 id="step-signin-title" tabindex="-1"><svg viewBox="0 0 24 23" aria-hidden="true"><path d="M14 3H20V20H14M3 11.5H14M10 7.5L14 11.5L10 15.5"/></svg><span data-i18n="signinTitle">Sign in to Amazon</span></h2>
+    <span class="step" aria-hidden="true">2/2</span>
+  </div>
+  <ol class="steps">
+    <li><a id="signin" class="button" target="_blank" rel="noopener noreferrer"><span><span data-i18n="signinLink">Sign in to</span> <span id="store"></span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H13V10M13 3L4 12"/></svg><span class="sr" data-i18n="newTab">(opens in a new tab)</span></a></li>
+    <li><span data-i18n="landed">After signing in you land on a page that says</span> <strong data-i18n="notFound">page not found</strong>. <span data-i18n="expected">That is expected.</span></li>
+    <li data-i18n="copyAddress">Copy that page's whole address from the address bar and paste it here.</li>
+  </ol>
+  <form id="finish">
+    <div class="field">
+      <label for="landing" data-i18n="landingLabel">Address of the page Amazon landed on</label>
+      <textarea id="landing" name="landing" autocomplete="off" spellcheck="false" autocapitalize="off" required placeholder="https://www.amazon…/ap/maplanding?…"></textarea>
+    </div>
+    <button type="submit" data-i18n="connect" disabled>Connect</button>
+  </form>
+  <button type="button" class="back" id="back" data-i18n="back">Start over</button>
+</section>
+
+<section id="step-done" class="done" aria-labelledby="step-done-title" hidden>
+  <div class="head">
+    <h2 id="step-done-title" tabindex="-1"><svg viewBox="0 0 24 23" aria-hidden="true"><path d="M3 12L9 18L21 5"/></svg><span data-i18n="doneTitle">Connected</span></h2>
+    <span class="step" aria-hidden="true">✓</span>
+  </div>
+  <p><span data-i18n="done1">Leído now appears as</span> <strong id="device"></strong> <span data-i18n="done2">in your Amazon devices, where you can remove it at any time. It is reading your library now.</span></p>
+  <a class="button" href="/" data-i18n="seeReading">See your reading</a>
+</section>
+
+<p id="error" class="error" role="alert"></p>
+
+<footer>
+  <p data-i18n="footer">Leído stores credentials for a device on your Amazon account, never your password. Keep its data folder private.</p>
+  <details>
+    <summary data-i18n="disconnect"></summary>
+    <p data-i18n="logout"></p>
+    <p data-i18n="remove"></p>
+    <p data-i18n="erase"></p>
+  </details>
+</footer>
+</div>
+</main>
+
+<script id="setup-messages">
+  // The server writes its messages in English. These are the ones it can send
+  // during setup, in Spanish; anything else is shown as the server wrote it.
+  const SetupMessages = {
+    es: [
+      [/^That setup code is not right\. It is printed in the terminal where Leído started\.$/, 'Ese código de configuración no es correcto. Aparece en la terminal donde arrancaste Leído.'],
+      [/^Too many wrong codes\. Restart Leído to get a new one\.$/, 'Demasiados códigos erróneos. Reinicia Leído para obtener uno nuevo.'],
+      [/^Choose your Amazon store\.$/, 'Elige tu tienda de Amazon.'],
+      [/^Confirm that you want to make your reading public\.$/, 'Confirma que quieres hacer públicas tus lecturas.'],
+      [/^Confirm that the saved history belongs to this Amazon account\.$/, 'Confirma que el historial guardado pertenece a esta cuenta de Amazon.'],
+      [/^This history belongs to a different Amazon account\. Use a separate LEIDO_DATA_DIR for another reader\.$/, 'El historial pertenece a otra cuenta de Amazon. Para otro lector, usa una carpeta LEIDO_DATA_DIR distinta.'],
+      [/^Amazon did not identify this reader\. The saved history is unchanged\.$/, 'Amazon no ha identificado al lector. El historial guardado sigue intacto.'],
+      [/^Start again from the first step\.$/, 'Vuelve a empezar desde el primer paso.'],
+      [/^Paste the address of the page Amazon landed on\.$/, 'Pega la dirección de la página a la que te llevó Amazon.'],
+      [/^that is not a web address; copy the whole address of the page Amazon lands on after sign-in$/, 'Eso no es una dirección web. Copia la dirección completa de la página a la que te lleva Amazon al iniciar sesión.'],
+      [/^the address has no authorization code; copy the whole address of the page Amazon lands on after sign-in$/, 'La dirección no tiene código de autorización. Copia la dirección completa de la página a la que te lleva Amazon al iniciar sesión.'],
+      [/^the address must start with (\S+); got (\S+)$/, 'La dirección debe empezar por $1, y esta empieza por $2.'],
+      [/^Amazon refused the registration \(HTTP (\d+)\): ([\s\S]*)$/, 'Amazon ha rechazado el registro (HTTP $1): $2'],
+      [/^Complete the verification on Amazon, then start sign-in again\.$/, 'Completa la verificación en Amazon. Después, vuelve a iniciar sesión.'],
+      [/^Amazon asked Leído to wait until (\S+) before signing in again\.$/, 'Amazon ha pedido a Leído que espere hasta $1 antes de volver a iniciar sesión.'],
+      [/^invalid request$/, 'La petición no es válida.'],
+      [/^not found$/, 'La configuración ya no está disponible.'],
+    ],
+    translate(message, lang) {
+      const revoke = ' Remove the new device manually in your Amazon account.';
+      if (lang === 'es' && message.endsWith(revoke)) {
+        return this.translate(message.slice(0, -revoke.length), lang) + ' Elimina el dispositivo nuevo manualmente en tu cuenta de Amazon.';
+      }
+      for (const [pattern, text] of this[lang] || []) if (pattern.test(message)) return message.replace(pattern, text);
+      return message;
+    },
+  };
+</script>
+<script>
+  const TEXT = {
+    en: {
+      title: 'Set up Leído', intro: 'Sign in on Amazon’s own page to track your reading. Your password never passes through Leído.',
+      local: 'Local mode. Your reading is available at this computer’s local address.',
+      publicTitle: 'Public mode is on.', publicWarning: 'Anyone who can reach Leído can see your books, documents, progress and reading times through the site, API, cards, widget and open MCP tools. To stay local, remove LEIDO_PUBLIC=1 and restart.',
+      covers: 'Cover lookup sends titles and authors to Open Library. Remove LEIDO_COVER_LOOKUP=on and restart to turn it off.',
+      mcpSites: 'Sites listed in LEIDO_MCP_ALLOWED_ORIGINS can request your reading through MCP.',
+      publish: 'I want to make my reading history public.',
+      reuse: 'I confirm the saved history belongs to the account I’m connecting.',
+      reuseHelp: 'Leído can’t verify who owns this history. For another reader, restart with a separate LEIDO_DATA_DIR to keep both histories.',
+      back: 'Start over', disconnect: 'Disconnecting or changing readers',
+      logout: 'Run node src/cli.ts logout to remove local credentials. Leído keeps your history on disk and stops serving it. Previously shared copies may remain online.',
+      remove: 'To revoke device access, remove Leído separately under Manage Your Content and Devices at Amazon.',
+      erase: 'Use a separate LEIDO_DATA_DIR for another reader. To permanently erase this history, log out, stop Leído and run node src/cli.ts delete-history --confirm.',
+      storeTitle: 'Your Amazon store', codeLabel: 'Setup code', codeHelp: 'Printed in the terminal where Leído started.',
+      storeLabel: 'Amazon store where you buy Kindle books', continue: 'Continue',
+      signinTitle: 'Sign in to Amazon', signinLink: 'Sign in to', newTab: '(opens in a new tab)',
+      landed: 'After signing in you land on a page that says', notFound: 'page not found', expected: 'That is expected.',
+      copyAddress: "Copy that page's whole address from the address bar and paste it here.",
+      landingLabel: 'Address of the page Amazon landed on', connect: 'Connect',
+      doneTitle: 'Connected', done1: 'Leído now appears as', done2: 'in your Amazon devices, where you can remove it at any time. It is reading your library now.',
+      seeReading: 'See your reading', footer: 'Leído stores credentials for a device on your Amazon account, never your password. Keep its data folder private.',
+      step: (n) => `${n} / 2`, finished: 'Done', failed: 'Something went wrong. Try again.', offline: 'Leído did not answer. Check that it is still running, then try again.',
+    },
+    es: {
+      title: 'Configura Leído', intro: 'Inicia sesión en la página de Amazon para registrar tus lecturas. Tu contraseña nunca pasa por Leído.',
+      local: 'Modo local. Puedes consultar tus lecturas en la dirección local de este equipo.',
+      publicTitle: 'El modo público está activo.', publicWarning: 'Cualquiera que pueda acceder a Leído podrá ver tus libros, documentos, progreso y horarios de lectura en la web, la API, las tarjetas, el widget y las herramientas MCP abiertas. Para usar el modo local, quita LEIDO_PUBLIC=1 y reinicia.',
+      covers: 'La búsqueda de portadas envía títulos y autores a Open Library. Para desactivarla, quita LEIDO_COVER_LOOKUP=on y reinicia.',
+      mcpSites: 'Los sitios de LEIDO_MCP_ALLOWED_ORIGINS pueden consultar tus lecturas a través de MCP.',
+      publish: 'Quiero hacer público mi historial de lectura.',
+      reuse: 'Confirmo que el historial guardado pertenece a la cuenta que voy a conectar.',
+      reuseHelp: 'Leído no puede verificar de quién es este historial. Para otro lector, reinicia con una carpeta LEIDO_DATA_DIR distinta y conservarás ambos historiales.',
+      back: 'Volver a empezar', disconnect: 'Desconectar la cuenta o cambiar de lector',
+      logout: 'Ejecuta node src/cli.ts logout para eliminar las credenciales locales. Leído conserva tu historial en el disco y deja de mostrarlo. Las copias ya compartidas pueden seguir en Internet.',
+      remove: 'Para revocar el acceso del dispositivo, elimina Leído por separado en Gestionar contenido y dispositivos de Amazon.',
+      erase: 'Usa otra carpeta LEIDO_DATA_DIR para otro lector. Para borrar definitivamente este historial, cierra sesión, detén Leído y ejecuta node src/cli.ts delete-history --confirm.',
+      storeTitle: 'Tu tienda de Amazon', codeLabel: 'Código de configuración', codeHelp: 'Aparece en la terminal donde arrancaste Leído.',
+      storeLabel: 'Tienda de Amazon donde compras libros Kindle', continue: 'Continuar',
+      signinTitle: 'Inicia sesión en Amazon', signinLink: 'Inicia sesión en', newTab: '(se abre en otra pestaña)',
+      landed: 'Tras iniciar sesión llegarás a una página de Amazon que dice', notFound: 'page not found', expected: 'Es lo esperado.',
+      copyAddress: 'Copia la dirección completa de esa página desde la barra de direcciones y pégala aquí.',
+      landingLabel: 'Dirección de la página a la que te llevó Amazon', connect: 'Conectar',
+      doneTitle: 'Conectado', done1: 'Leído aparece ahora como', done2: 'en tus dispositivos de Amazon, donde puedes quitarlo cuando quieras. Ya está leyendo tu biblioteca.',
+      seeReading: 'Ver tus lecturas', footer: 'Leído guarda las credenciales de un dispositivo de tu cuenta de Amazon, nunca tu contraseña. Mantén privada su carpeta de datos.',
+      step: (n) => `${n} / 2`, finished: 'Listo', failed: 'Algo ha fallado. Vuelve a intentarlo.', offline: 'Leído no ha respondido. Comprueba que sigue en marcha y vuelve a intentarlo.',
+    },
+  };
+  const asked = new URLSearchParams(location.search).get('lang');
+  const preferred = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+  const lang = asked === 'es' || asked === 'en' ? asked : preferred.toLowerCase().startsWith('es') ? 'es' : 'en';
+  const t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t[node.dataset.i18n];
+
+  const $ = (id) => document.getElementById(id);
+  const error = $('error');
+  let code = new URLSearchParams(location.hash.slice(1)).get('code') || new URLSearchParams(location.search).get('code') || '';
+  // Keep the code out of the address bar and the browser history.
+  if (code) history.replaceState(null, '', location.pathname);
+  $('code').value = code;
+
+  // Which page of the setup is showing, on the scale and in the header.
+  function show(step) {
+    $('step-code').hidden = step !== 1;
+    $('step-signin').hidden = step !== 2;
+    $('step-done').hidden = step !== 3;
+    const done = { 1: 0, 2: 50, 3: 100 }[step];
+    $('fill').style.width = `${done}%`;
+    $('cursor').style.left = `${done}%`;
+    document.querySelector('.scale .tick').classList.toggle('on', done >= 50);
+    $('progress').textContent = step === 3 ? t.finished : t.step(step);
+  }
+  show(1);
+
+  async function call(path, body) {
+    let response;
+    try {
+      response = await fetch(path, {
+        method: 'POST',
+        // Only this local request needs its origin. The setup code has
+        // already left the URL and no referrer goes to Amazon.
+        referrerPolicy: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, ...body }),
+      });
+    } catch {
+      throw new Error(t.offline);
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || t.failed);
+    return data;
+  }
+
+  async function run(form, action) {
+    const button = form.querySelector('button');
+    error.textContent = '';
+    button.disabled = true;
+    $('back').disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    try {
+      await action();
+    } catch (problem) {
+      error.textContent = SetupMessages.translate(problem.message, lang);
+    } finally {
+      button.disabled = false;
+      $('back').disabled = false;
+      form.removeAttribute('aria-busy');
+    }
+  }
+
+  function showStores(state) {
+    const select = $('region');
+    select.replaceChildren(...state.regions.map((region) => new Option(region.store, region.key, false, region.key === state.region)));
+    $('store-field').hidden = state.regionLocked;
+    $('local').hidden = state.publicMode;
+    $('public').hidden = !state.publicMode;
+    $('covers').hidden = !state.coverLookup;
+    $('mcp-sites').hidden = !state.mcpSites;
+    $('privacy').hidden = false;
+    $('publish-field').hidden = !state.publicMode;
+    $('publish').required = state.publicMode;
+    $('history-field').hidden = !state.needsHistoryConfirmation;
+    $('reuse').required = state.needsHistoryConfirmation;
+  }
+
+  if (code) call('/api/setup/state', {}).then(showStores).catch((problem) => { error.textContent = SetupMessages.translate(problem.message, lang); });
+
+  $('start').addEventListener('submit', (event) => {
+    event.preventDefault();
+    run(event.target, async () => {
+      code = $('code').value.trim();
+      if (!$('region').options.length) {
+        // The code was typed by hand: load the stores first, then let the person choose.
+        showStores(await call('/api/setup/state', {}));
+        if (!$('store-field').hidden) $('region').focus();
+        return;
+      }
+      const started = await call('/api/setup/start', {
+        region: $('region').value,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        publish: $('publish').checked,
+        reuseHistory: $('reuse').checked,
+      });
+      $('signin').href = started.signInUrl;
+      $('store').textContent = started.store;
+      show(2);
+      $('step-signin-title').focus();
+    });
+  });
+
+  $('back').addEventListener('click', () => {
+    $('landing').value = '';
+    $('signin').removeAttribute('href');
+    $('publish').checked = $('reuse').checked = false;
+    error.textContent = '';
+    show(1);
+    $('step-code-title').focus();
+  });
+
+  $('finish').addEventListener('submit', (event) => {
+    event.preventDefault();
+    run(event.target, async () => {
+      const done = await call('/api/setup/finish', { landingUrl: $('landing').value });
+      code = $('code').value = $('landing').value = '';
+      $('device').textContent = done.deviceName;
+      show(3);
+      $('step-done-title').focus();
+    });
+  });
+  // The forms only ever send through the handlers above. Their buttons start
+  // disabled, so without JavaScript nothing is sent the browser's own way,
+  // which would put the setup code in the address.
+  for (const form of [$('start'), $('finish')]) form.querySelector('button').disabled = false;
+</script>
+</body>
+</html>

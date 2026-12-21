@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="540" viewBox="0 0 360 540" role="img" aria-label="The Left Hand of Darkness">
+  <title>The Left Hand of Darkness · Ursula K. Le Guin</title>
+  <defs>
+    <pattern id="ice" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <path d="M1 0V5" stroke="#313731" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="360" height="540" fill="#dedfd3"/>
+  <path d="M0 0H360V259Q196 200 0 374Z" fill="#19201c"/>
+  <circle cx="257" cy="248" r="87" fill="#cccfc2"/>
+  <path d="M0 345L87 241L110 267L172 192L241 281L298 252L362 338V404H0Z" fill="#f3f3e7"/>
+  <path d="M0 345L87 241L19 358ZM172 192L241 281L256 348L213 276L199 306L166 221L108 296Z" fill="url(#ice)"/>
+  <path d="M0 362Q142 281 360 340L360 405L251 356L0 460Z" fill="#8f958b"/>
+  <path d="M0 369Q155 293 360 354V469Q195 388 0 454Z" fill="#e1e4d7"/>
+  <path d="M0 489L53 455L237 380L360 378V540H0Z" fill="#222722"/>
+  <path d="M75 381L86 359L93 362L96 378ZM111 373L116 350L123 350L129 369Z" fill="#141b17"/>
+  <path d="M70 447L123 423M102 424L156 404M42 421L101 403M105 399L243 358M263 358L360 368M15 465L0 473M123 329L32 353" stroke="#737b70" fill="none" stroke-width="2"/>
+  <g fill="#f4f3e6" font-family="Georgia,serif" text-anchor="middle">
+    <text x="180" y="55" font-size="21" letter-spacing="7">THE</text>
+    <text x="180" y="107" font-size="46" letter-spacing="-2">LEFT HAND</text>
+    <text x="180" y="152" font-size="34" letter-spacing="-1">OF DARKNESS</text>
+    <text x="180" y="492" font-size="23" letter-spacing="2">URSULA K. LE GUIN</text>
+  </g>
+  <rect x="14" y="13" width="332" height="514" fill="none" stroke="#e1e4d7" stroke-width="2"/>
+</svg>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>Demo · Leído</title>
+<noscript><style>#widget, #cards, .statusbar { display: none; }</style></noscript>
+<style>
+  /* reader:styles */
+  /* The links sit outside the bezel, leaving the reading screen intact. */
+  body { padding-top: clamp(6px, 1.6vw, 22px); }
+  .site-nav, .end { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px clamp(14px, 2.4vw, 28px); }
+  .site-nav { padding: 0 4px clamp(10px, 1.6vw, 22px); }
+  .site-nav a, .end a, .statusbar a { min-height: 44px; display: inline-flex; align-items: center; }
+  .home { gap: 9px; font-size: 24px; font-weight: 700; letter-spacing: -.05em; text-decoration: none; margin-right: auto; }
+  .home svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  #other-lang, .end { font-size: 15px; }
+  .install { background: var(--ink); color: var(--face); border: 2px solid var(--ink); border-radius: 7px; padding: 8px 18px; font-size: 15px; font-weight: 700; text-decoration: none; }
+  .install:hover { background: transparent; color: var(--ink); }
+  .home:hover, .card:hover h3 { text-decoration: underline; }
+  .screen .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; align-items: baseline; }
+  .sample { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: 700 12px/1.35 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+  .sample::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--led); }
+  .statusbar { align-items: center; padding: 3px 0 6px; gap: 0 16px; }
+  .statusbar nav ul { gap: 0 16px; }
+  .sheet { scroll-margin-top: 20px; }
+  .try { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; align-items: start; margin-top: 24px; }
+  .controls { max-width: 380px; }
+  .controls p { margin-bottom: 24px; color: var(--mut); }
+  .controls label, .controls legend { font-weight: 700; font-size: 15px; }
+  .controls select, .modes { width: 100%; margin-top: 6px; border: 1.5px solid var(--ink); border-radius: 7px; color: var(--ink); background: var(--field); }
+  .controls select { min-height: 46px; padding: 8px; font: 16px var(--sans); }
+  fieldset { margin: 18px 0 10px; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; }
+  .modes { display: flex; }
+  .modes label { flex: 1; position: relative; cursor: pointer; }
+  .modes input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .modes span { display: grid; min-height: 44px; place-content: center; border-radius: 5px; }
+  .modes input:checked + span { background: var(--ink); color: var(--face); }
+  .modes input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .frame { display: inline-flex; min-height: 44px; align-items: center; gap: 9px; cursor: pointer; }
+  .frame input { width: 19px; height: 19px; margin: 0; accent-color: var(--ink); }
+  #widget-list { width: 100%; min-width: 0; max-width: 460px; justify-self: center; }
+  #card-list { columns: 2; column-gap: clamp(24px, 4vw, 48px); margin-top: 6px; }
+  .card { display: block; break-inside: avoid; padding-top: 26px; text-decoration: none; }
+  .card h3 { margin: 0 0 10px; font-size: 16px; }
+  .card h3 span { margin-left: .5em; font-weight: 400; }
+  .card img { display: block; max-width: 100%; height: auto; }
+  .end { margin-top: 22px; justify-content: space-between; padding: 0 4px; }
+  @container (max-width: 310px) {
+    .gauge { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 6px; }
+    .week .bars7 { width: 100%; grid-template-columns: repeat(7, 1fr); }
+  }
+  @media (max-width: 820px) {
+    .try { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .controls { width: 100%; max-width: 460px; justify-self: center; }
+    #card-list { columns: 1; }
+    .card { max-width: 460px; margin: 0 auto; }
+  }
+  @media (max-width: 500px) {
+    .site-nav { column-gap: 12px; }
+    .home { font-size: 21px; gap: 5px; }
+    #other-lang, .install, .end { font-size: 14px; }
+    .install { padding: 8px 11px; }
+    .sample { font-size: 11px; letter-spacing: .025em; }
+    .sheet { padding-bottom: 22px; }
+    .end { margin: 12px auto; }
+  }
+  @media (forced-colors: active) {
+    .modes input:checked + span { outline: 2px solid Highlight; outline-offset: -4px; }
+    .modes input:focus-visible + span { outline: 2px solid CanvasText; outline-offset: 2px; }
+  }
+</style>
+</head>
+<body>
+<main id="top">
+  <nav class="site-nav" aria-label="Leído">
+    <a class="home" id="home" href="/?lang=en">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10H2M9 3l-7 7 7 7"/></svg>Leído
+    </a>
+    <a id="other-lang" href="?lang=es" hreflang="es" lang="es">Español</a>
+    <a class="install" href="/?lang=en#install" data-i18n="install">Install Leído</a>
+  </nav>
+
+  <div class="device">
+    <div class="screen">
+      <header class="masthead">
+        <span class="sample" data-i18n="sample">Demo · Sample data</span>
+        <h1 data-i18n="heading">My reading</h1>
+        <p><time id="today"></time></p>
+      </header>
+      <noscript>
+        <p class="notice">Enable JavaScript to explore the demo or <a href="./cards/en/current.svg">view the sample card</a>.</p>
+        <p class="notice" lang="es">Activa JavaScript para explorar la demo o <a href="./cards/es/current.svg">abre la tarjeta de ejemplo</a>.</p>
+      </noscript>
+      <!-- reader:panels -->
+      <footer class="statusbar">
+        <p id="synced"></p>
+        <nav aria-label="Examples" data-i18n-label="examples">
+          <ul>
+            <li><a href="#widget" data-i18n="widget">Website widget</a></li>
+            <li><a href="#cards" data-i18n="cards">Cards</a></li>
+            <li><a href="./dashboard.json" data-i18n="json">Sample JSON</a></li>
+          </ul>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <section class="sheet" id="widget" aria-labelledby="widget-title">
+    <header class="masthead"><h2 id="widget-title" data-i18n="widget">Website widget</h2><p>JS</p></header>
+    <div class="try">
+      <div class="controls" id="controls">
+        <p data-i18n="widgetIntro">Choose a view and change its appearance to see how the widget would look on your website.</p>
+        <label for="view" data-i18n="view">View</label>
+        <select id="view" aria-controls="widget-list"></select>
+        <fieldset>
+          <legend data-i18n="appearance">Appearance</legend>
+          <div class="modes">
+            <label><input type="radio" name="theme" value="auto" checked><span>Auto</span></label>
+            <label><input type="radio" name="theme" value="light"><span data-i18n="light">Light</span></label>
+            <label><input type="radio" name="theme" value="dark"><span data-i18n="dark">Dark</span></label>
+          </div>
+        </fieldset>
+        <label class="frame"><input type="checkbox" id="frame" checked><span data-i18n="frame">Show frame</span></label>
+      </div>
+      <div id="widget-list"></div>
+    </div>
+  </section>
+
+  <section class="sheet" id="cards" aria-labelledby="cards-title">
+    <header class="masthead"><h2 id="cards-title" data-i18n="cards">Cards</h2><p>SVG</p></header>
+    <p class="note" data-i18n="cardsIntro">Open any card to see the full-size SVG with sample data.</p>
+    <div id="card-list"></div>
+  </section>
+  <footer class="end">
+    <a href="#top" data-i18n="back">Back to top</a>
+    <a class="install" href="/?lang=en#install" data-i18n="install">Install Leído</a>
+  </footer>
+</main>
+
+<script src="./widget.js" defer></script>
+<script src="./demo.js" defer></script>
+</body>
+</html>

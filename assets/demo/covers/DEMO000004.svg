@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="540" viewBox="0 0 360 540" role="img" aria-label="A Wizard of Earthsea">
+  <title>A Wizard of Earthsea · Ursula K. Le Guin</title>
+  <defs>
+    <pattern id="water" width="42" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 5H30M18 11H39" stroke="#6b7369" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="360" height="540" fill="#313a36"/>
+  <path fill="#9ea497" d="M0 271Q140 178 360 236V475H0Z"/>
+  <circle cx="206" cy="271" r="95" fill="#edeee0"/>
+  <path d="M0 336L0 216L28 223L77 282L90 307L135 331L222 317L299 270L340 265L360 234V389H0Z" fill="#525c52"/>
+  <path d="M0 306Q66 342 145 330T360 329V540H0Z" fill="#1b2320"/>
+  <path d="M0 333Q139 346 226 325T360 342V421Q150 405 0 449Z" fill="url(#water)"/>
+  <path d="M109 343L152 367L243 346L209 379H151Z" fill="#171c19" stroke="#d7dacd" stroke-width="3"/>
+  <path d="M184 355V213L231 331Z" fill="#343a33" stroke="#141a18" stroke-width="4"/>
+  <path d="M175 238L106 327L171 346Z" fill="#e2e4d7" stroke="#141a18" stroke-width="4"/>
+  <path d="M180 199V364M179 217L144 213L178 203Z" stroke="#171e19" stroke-width="4" fill="#171e19"/>
+  <path d="M54 213Q65 212 76 223Q85 207 112 211M250 183Q260 177 277 190Q294 177 310 181" fill="none" stroke="#ebeddf" stroke-width="4"/>
+  <g fill="#f3f2e7" text-anchor="middle" font-family="Georgia,serif">
+    <text x="180" y="81" font-size="43" letter-spacing="1">A WIZARD</text>
+    <text x="180" y="116" font-size="23" letter-spacing="3">OF</text>
+    <text x="180" y="166" font-size="46" letter-spacing="-1">EARTHSEA</text>
+    <text x="180" y="490" font-size="23" letter-spacing="2">URSULA K. LE GUIN</text>
+  </g>
+  <rect x="14" y="13" width="332" height="514" fill="none" stroke="#d7dacd" stroke-width="2"/>
+</svg>
